@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <title>TempoAI Beta — Meeting Cost Audit</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0A0C; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 9999px; }
+    .inp { width: 100%; background: #18181F; border: 1px solid #24242E; border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-size: 0.8rem; color: #fff; }
+    .inp:focus { outline: none; border-color: #E11D48; }
+    .lbl { display: block; font-size: 0.7rem; color: #a1a1aa; margin-bottom: 0.25rem; }
+    .ev { position: absolute; border-radius: 0.6rem; padding: 3px 6px; overflow: hidden; cursor: pointer; font-size: 11px; line-height: 1.25; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-plain, .print-plain * { background: #fff !important; color: #000 !important; border-color: #ccc !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased">
+
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm w-[92%] bg-elevated border border-emeraldBrand/40 rounded-2xl p-3.5 shadow-2xl">
+    <div id="toastTitle" class="text-xs font-semibold text-white"></div>
+    <p id="toastMsg" class="text-xs text-zinc-300 mt-1"></p>
+  </div>
+
+  <header class="no-print sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-borderDark">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-crimson to-violetBrand flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-bold tracking-tight text-lg text-white">Tempo<span class="text-crimson">AI</span></span>
+        <span class="hidden sm:inline text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-surface border border-borderDark text-zinc-400">Beta</span>
+      </a>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <label class="cursor-pointer px-3 py-2 rounded-xl bg-crimson hover:bg-rose-500 text-white text-xs font-semibold">
+          ⬆ Import calendar (.ics)
+          <input id="icsInput" type="file" accept=".ics,text/calendar" multiple class="hidden" />
+        </label>
+        <button data-action="add" class="px-3 py-2 rounded-xl bg-surface hover:bg-elevated border border-borderDark text-xs text-zinc-200">+ Add meeting</button>
+        <button data-action="sample" class="hidden sm:inline px-3 py-2 rounded-xl bg-surface hover:bg-elevated border border-borderDark text-xs text-zinc-300">Sample week</button>
+        <button data-action="clear" class="px-3 py-2 rounded-xl bg-surface hover:bg-elevated border border-borderDark text-xs text-zinc-400">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- Settings -->
+    <section class="no-print bg-surface border border-borderDark rounded-2xl p-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div><label class="lbl" for="sCur">Currency</label>
+          <select id="sCur" class="inp"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
+        <div><label class="lbl" for="sRate">Your hourly value</label><input id="sRate" type="number" min="0" class="inp" /></div>
+        <div><label class="lbl" for="sTeam">Avg attendee hourly</label><input id="sTeam" type="number" min="0" class="inp" /></div>
+        <div><label class="lbl" for="sWeek">Week starting (Mon)</label><input id="sWeek" type="date" class="inp" /></div>
+        <div><label class="lbl" for="sPeakS">Peak focus from</label><input id="sPeakS" type="time" class="inp" /></div>
+        <div><label class="lbl" for="sPeakE">Peak focus to</label><input id="sPeakE" type="time" class="inp" /></div>
+        <div><label class="lbl" for="sDayS">Workday starts</label><input id="sDayS" type="time" class="inp" /></div>
+        <div><label class="lbl" for="sDayE">Workday ends</label><input id="sDayE" type="time" class="inp" /></div>
+      </div>
+      <p class="text-[11px] text-zinc-500 mt-3">🔒 Your calendar never leaves this browser. Nothing is uploaded to any server.</p>
+    </section>
+
+    <!-- Stats -->
+    <section id="stats" class="print-plain grid grid-cols-2 lg:grid-cols-5 gap-3"></section>
+
+    <!-- Empty state -->
+    <section id="empty" class="no-print hidden bg-surface border border-borderDark rounded-2xl p-8 text-center space-y-4">
+      <h2 class="text-xl font-bold text-white">Audit your week in 60 seconds</h2>
+      <p class="text-sm text-zinc-400 max-w-xl mx-auto">Import your calendar file, add meetings by hand, or try a sample week to see how it works.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button data-action="sample" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-rose-500 text-white text-sm font-semibold">Try a sample week</button>
+        <button data-action="add" class="px-5 py-2.5 rounded-xl bg-elevated border border-borderDark text-sm text-zinc-200">Add a meeting</button>
+      </div>
+      <div class="text-left max-w-xl mx-auto text-xs text-zinc-400 bg-elevated border border-borderDark rounded-xl p-4 space-y-1.5">
+        <div class="font-semibold text-zinc-200">How to get your .ics file</div>
+        <div><b class="text-zinc-300">Google Calendar:</b> on a computer, open ⚙ Settings → Import &amp; export → Export. Unzip the download and import the .ics file here.</div>
+        <div><b class="text-zinc-300">Outlook:</b> Calendar → Share/Publish calendar → copy the ICS link and open it to download, or File → Save Calendar.</div>
+      </div>
+    </section>
+
+    <!-- Main grid -->
+    <section id="mainArea" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div class="no-print xl:col-span-8 bg-surface border border-borderDark rounded-2xl p-3 overflow-x-auto">
+        <div class="flex items-center justify-between px-1 pb-2">
+          <h2 class="text-sm font-bold text-white">Your week <span class="text-zinc-500 font-normal">· click any meeting to edit</span></h2>
+          <div class="flex gap-3 text-[10px] font-mono text-zinc-400">
+            <span><span class="inline-block w-2 h-2 rounded-full bg-crimson"></span> Flagged</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-violetBrand"></span> OK</span>
+            <span><span class="inline-block w-2 h-2 rounded-sm bg-emeraldBrand/40"></span> Peak focus</span>
+          </div>
+        </div>
+        <div id="grid" class="min-w-[640px]"></div>
+      </div>
+
+      <div class="xl:col-span-4 space-y-5">
+        <div class="print-plain bg-surface border border-borderDark rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-white">Audit: what to fix</h2>
+            <div class="no-print flex gap-2">
+              <button data-action="copy-report" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderDark text-[11px] text-zinc-200">Copy report</button>
+              <button data-action="print" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderDark text-[11px] text-zinc-200">PDF</button>
+            </div>
+          </div>
+          <div id="recs" class="space-y-2.5"></div>
+        </div>
+
+        <div class="no-print bg-surface border border-borderDark rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white">Share free slots</h2>
+            <button data-action="copy-slots" class="px-2.5 py-1 rounded-lg bg-emeraldBrand/20 border border-emeraldBrand/40 text-[11px] text-emeraldBrand font-semibold">Copy for WhatsApp/Slack</button>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-zinc-400 mb-2"><input id="protectPeak" type="checkbox" checked /> Hide my peak focus hours (deep work shield)</label>
+          <pre id="slots" class="whitespace-pre-wrap text-[11px] font-mono text-zinc-300 bg-elevated border border-borderDark rounded-xl p-3 max-h-64 overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Meeting modal -->
+  <div id="modal" class="no-print fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="mForm" class="bg-elevated border border-borderDark rounded-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="mTitleHead" class="text-base font-bold text-white">Add meeting</h3>
+        <button type="button" data-action="close" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div><label class="lbl" for="mTitle">Title</label><input id="mTitle" required class="inp" placeholder="Weekly pipeline review" /></div>
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="lbl" for="mDay">Day</label>
+          <select id="mDay" class="inp"><option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option></select></div>
+        <div><label class="lbl" for="mStart">Start</label><input id="mStart" type="time" required class="inp" value="10:00" /></div>
+        <div><label class="lbl" for="mDur">Minutes</label><input id="mDur" type="number" min="5" max="600" step="5" required class="inp" value="60" /></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 items-end">
+        <div><label class="lbl" for="mAtt">People in the meeting</label><input id="mAtt" type="number" min="1" max="200" class="inp" value="4" /></div>
+        <label class="flex items-center gap-2 text-xs text-zinc-300 pb-2"><input id="mRec" type="checkbox" /> Repeats weekly</label>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" id="mDelete" data-action="delete" class="hidden px-3 py-2 rounded-xl text-xs text-crimson border border-crimson/40">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" data-action="close" class="px-3.5 py-2 rounded-xl bg-surface border border-borderDark text-xs text-zinc-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-crimson hover:bg-rose-500 text-white text-xs font-semibold">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<script>
+// ---------- storage ----------
+const store = (() => { const mem = {}; return {
+  get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch {} } }; })();
+const KEY = 'tempoai_app_v1';
+const CUR = { INR: { sym: '₹', loc: 'en-IN', rate: 3000, team: 1500 }, USD: { sym: '$', loc: 'en-US', rate: 150, team: 75 } };
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+function mondayOf(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function toMin(t) { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + m; }
+function toHHMM(m) { return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; }
+function fmtTime(m) { let h = Math.floor(m / 60), mi = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(mi).padStart(2,'0')} ${ap}`; }
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+let state = { settings: { currency: 'INR', rate: 3000, teamRate: 1500, weekStart: isoDate(mondayOf(new Date())),
+  peakStart: '08:30', peakEnd: '12:00', dayStart: '09:00', dayEnd: '18:00' }, meetings: [] };
+try { const s = JSON.parse(store.get(KEY)); if (s && s.settings) state = { settings: { ...state.settings, ...s.settings }, meetings: s.meetings || [] }; } catch {}
+function save() { store.set(KEY, JSON.stringify(state)); }
+function money(n) { const c = CUR[state.settings.currency]; return c.sym + Math.round(n).toLocaleString(c.loc); }
+
+// ---------- ICS import ----------
+function parseDT(v, p = {}) {
+  if (p.VALUE === 'DATE' || /^\d{8}$/.test(v)) return { allDay: true };
+  const m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/); if (!m) return null;
+  const [, y, mo, d, h, mi, , z] = m;
+  return { date: z ? new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi)) : new Date(+y, +mo - 1, +d, +h, +mi) };
+}
+function parseDur(s) { if (!s) return 0; const m = s.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+(m[1]||0))*1440 + (+(m[2]||0))*60 + (+(m[3]||0)) : 0; }
+function parseICS(text) {
+  const lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const evs = []; let cur = null;
+  for (const ln of lines) {
+    if (ln.trim() === 'BEGIN:VEVENT') { cur = { attendees: 0 }; continue; }
+    if (ln.trim() === 'END:VEVENT') { if (cur) evs.push(cur); cur = null; continue; }
+    if (!cur) continue;
+    const i = ln.indexOf(':'); if (i < 0) continue;
+    const [name, ...params] = ln.slice(0, i).split(';'); const val = ln.slice(i + 1).trim();
+    const p = {}; params.forEach(x => { const [k, v] = x.split('='); p[k] = v; });
+    if (name === 'SUMMARY') cur.title = val.replace(/\\([,;])/g, '$1').replace(/\\n/gi, ' ');
+    else if (name === 'DTSTART') cur.start = parseDT(val, p);
+    else if (name === 'DTEND') cur.end = parseDT(val, p);
+    else if (name === 'DURATION') cur.dur = parseDur(val);
+    else if (name === 'RRULE') cur.rrule = Object.fromEntries(val.split(';').map(s => s.split('=')));
+    else if (name === 'ATTENDEE') cur.attendees++;
+    else if (name === 'STATUS') cur.status = val;
+    else if (name === 'TRANSP') cur.transp = val;
+  }
+  return evs;
+}
+function expandToWeek(ev, ws) {
+  if (!ev.start || !ev.start.date || ev.status === 'CANCELLED' || ev.transp === 'TRANSPARENT') return [];
+  const s = ev.start.date;
+  const dur = ev.end && ev.end.date ? Math.round((ev.end.date - s) / 60000) : (ev.dur || 30);
+  if (dur <= 0 || dur > 600) return [];
+  const codes = ['SU','MO','TU','WE','TH','FR','SA']; const out = [];
+  for (let d = 0; d < 5; d++) {
+    const day = new Date(ws); day.setDate(ws.getDate() + d);
+    const dayEnd = new Date(day); dayEnd.setDate(day.getDate() + 1);
+    let hit = s >= day && s < dayEnd;
+    if (!hit && ev.rrule && s < day) {
+      const r = ev.rrule, iv = +(r.INTERVAL || 1);
+      const until = r.UNTIL ? parseDT(r.UNTIL) : null;
+      if (until && until.date && until.date < day) continue;
+      const sd = new Date(s); sd.setHours(0,0,0,0);
+      if (r.FREQ === 'DAILY') hit = Math.round((day - sd) / 864e5) % iv === 0;
+      if (r.FREQ === 'WEEKLY') {
+        const by = r.BYDAY ? r.BYDAY.split(',').map(x => x.slice(-2)) : [codes[s.getDay()]];
+        const wk = Math.round((mondayOf(day) - mondayOf(s)) / (7 * 864e5));
+        hit = by.includes(codes[day.getDay()]) && wk % iv === 0;
+      }
+    }
+    if (hit) out.push({ title: ev.title || 'Untitled', day: d, start: s.getHours() * 60 + s.getMinutes(), dur,
+      attendees: Math.max(2, ev.attendees || 2), recurring: !!ev.rrule });
+  }
+  return out;
+}
+document.getElementById('icsInput').addEventListener('change', async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const ws = new Date(state.settings.weekStart + 'T00:00:00');
+  let added = [];
+  for (const f of files) { const evs = parseICS(await f.text()); evs.forEach(ev => added.push(...expandToWeek(ev, ws))); }
+  const seen = new Set(state.meetings.map(m => `${m.title}|${m.day}|${m.start}`));
+  added = added.filter(m => { const k = `${m.title}|${m.day}|${m.start}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  added.forEach(m => m.id = 'm' + Math.random().toString(36).slice(2));
+  state.meetings.push(...added); save(); render(); e.target.value = '';
+  toast(added.length ? `Imported ${added.length} meetings` : 'No meetings found for this week',
+    added.length ? 'Check people counts on big meetings for an accurate team cost.' : 'Change "Week starting" to a week that has meetings, then import again.');
+});
+
+// ---------- analysis ----------
+function analyze() {
+  const s = state.settings, ps = toMin(s.peakStart), pe = toMin(s.peakEnd), ds = toMin(s.dayStart), de = toMin(s.dayEnd);
+  const ms = state.meetings.map(m => {
+    const cost = s.rate * m.dur / 60, team = cost + (m.attendees - 1) * s.teamRate * m.dur / 60, flags = [];
+    if (m.start < pe && m.start + m.dur > ps) flags.push('peak');
+    if (m.recurring && m.dur >= 60) flags.push('recurring');
+    if (m.attendees >= 6 && m.dur >= 60) flags.push('large');
+    return { ...m, cost, team, flags };
+  });
+  let chains = 0, peakFree = 0, deepMin = 0; const gapsByDay = [];
+  for (let d = 0; d < 5; d++) {
+    const day = ms.filter(m => m.day === d).sort((a, b) => a.start - b.start);
+    // marathons
+    let chain = [], end = -1;
+    const flush = () => { if (chain.length > 1 && end - chain[0].start >= 180) { chains++; chain.forEach(c => c.flags.includes('marathon') || c.flags.push('marathon')); } };
+    day.forEach(m => { if (chain.length && m.start <= end + 10) { chain.push(m); end = Math.max(end, m.start + m.dur); } else { flush(); chain = [m]; end = m.start + m.dur; } });
+    flush();
+    // busy minutes
+    const busy = new Array(1440).fill(false);
+    day.forEach(m => { for (let t = m.start; t < Math.min(1440, m.start + m.dur); t++) busy[t] = true; });
+    for (let t = ps; t < pe; t++) if (!busy[t]) peakFree++;
+    const gaps = []; let g = null;
+    for (let t = ds; t <= de; t++) {
+      if (t < de && !busy[t]) { if (g === null) g = t; }
+      else if (g !== null) { if (t - g >= 30) gaps.push([g, t]); if (t - g >= 90) deepMin += t - g; g = null; }
+    }
+    gapsByDay.push(gaps);
+  }
+  const meetMin = ms.reduce((a, m) => a + m.dur, 0);
+  const weekCost = ms.reduce((a, m) => a + m.cost, 0), weekTeam = ms.reduce((a, m) => a + m.team, 0);
+  const peakTotal = Math.max(1, (pe - ps) * 5), meetH = meetMin / 60;
+  let score = 50 * (peakFree / peakTotal) + 30 * Math.min(1, deepMin / 600) + 20 * Math.min(1, Math.max(0, (30 - meetH) / 20)) - 3 * chains;
+  score = ms.length ? Math.max(0, Math.min(100, Math.round(score))) : 0;
+
+  const recs = [];
+  const teamCost = (dur, att) => (s.rate + (att - 1) * s.teamRate) * dur / 60;
+  ms.forEach(m => {
+    const when = `${DAYS[m.day]} ${fmtTime(m.start)}`;
+    const shorten = m.flags.includes('recurring'), trim = m.flags.includes('large') && m.attendees < 20;
+    if (shorten || trim) {
+      const nd = shorten ? 30 : m.dur, na = trim ? 4 : m.attendees;
+      const save = (teamCost(m.dur, m.attendees) - teamCost(nd, na)) * (m.recurring ? 50 : 1);
+      const parts = [];
+      if (shorten) parts.push(`cut it from ${m.dur} to 30 min (or send a written update)`);
+      if (trim) parts.push(`keep the 4 people who decide out of ${m.attendees} and share notes with the rest`);
+      recs.push({ m, kind: shorten && trim ? 'Shorten + trim' : shorten ? 'Shorten' : 'Trim people', save,
+        text: `"${m.title}" (${when}): ${parts.join(', and ')}.` });
+    }
+    if (m.flags.includes('peak')) recs.push({ m, kind: 'Move', save: 0,
+      text: `Move "${m.title}" (${when}) after ${fmtTime(pe)} to protect ${Math.min(m.start + m.dur, pe) - Math.max(m.start, ps)} min of peak focus.` });
+  });
+  for (let d = 0; d < 5; d++) {
+    const mm = ms.filter(m => m.day === d && m.flags.includes('marathon'));
+    if (mm.length) recs.push({ m: mm[0], kind: 'Add buffers', save: 0, text: `${DAYS[d]} has a 3h+ back-to-back run (${mm.length} meetings). Add 10-min breaks or move one.` });
+  }
+  recs.sort((a, b) => b.save - a.save);
+  return { ms, meetH, weekCost, weekTeam, score, recs, gapsByDay, chains, totalSave: recs.reduce((a, r) => a + r.save, 0) };
+}
+
+// ---------- render ----------
+let A = null;
+function render() {
+  const s = state.settings;
+  ['sCur:currency','sRate:rate','sTeam:teamRate','sWeek:weekStart','sPeakS:peakStart','sPeakE:peakEnd','sDayS:dayStart','sDayE:dayEnd']
+    .forEach(p => { const [id, k] = p.split(':'); const el = document.getElementById(id); if (document.activeElement !== el) el.value = s[k]; });
+  A = analyze();
+  const has = state.meetings.length > 0;
+  document.getElementById('empty').classList.toggle('hidden', has);
+  document.getElementById('mainArea').classList.toggle('hidden', !has);
+  document.getElementById('stats').classList.toggle('hidden', !has);
+  const scoreCol = A.score >= 70 ? 'text-emeraldBrand' : A.score >= 45 ? 'text-amberBrand' : 'text-crimson';
+  const card = (label, val, sub, cls = 'text-white') => `<div class="bg-surface border border-borderDark rounded-2xl p-4">
+      <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">${label}</div>
+      <div class="text-xl sm:text-2xl font-mono font-extrabold ${cls} mt-1">${val}</div>
+      <div class="text-[11px] text-zinc-500 mt-0.5">${sub}</div></div>`;
+  document.getElementById('stats').innerHTML =
+    card('Meetings this week', `${A.meetH.toFixed(1)} h`, `${A.ms.length} meetings`) +
+    card('Your time cost', money(A.weekCost), 'this week', 'text-amberBrand') +
+    card('Team cost', money(A.weekTeam), 'everyone in the room', 'text-crimson') +
+    card('Yearly at this pace', money(A.weekTeam * 50), 'team cost × 50 weeks') +
+    card('Focus score', `${A.score}/100`, A.score >= 70 ? 'Well protected' : A.score >= 45 ? 'Needs work' : 'Calendar in charge', scoreCol);
+  renderGrid(); renderRecs(); renderSlots();
+}
+function renderGrid() {
+  const s = state.settings, ps = toMin(s.peakStart), pe = toMin(s.peakEnd);
+  let lo = Math.min(toMin(s.dayStart), ps, ...A.ms.map(m => m.start)), hi = Math.max(toMin(s.dayEnd), ...A.ms.map(m => m.start + m.dur));
+  lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60; const H = 0.9; // px per minute
+  const ws = new Date(s.weekStart + 'T00:00:00');
+  let html = `<div class="grid" style="grid-template-columns:52px repeat(5,1fr)"><div></div>`;
+  DAYS.forEach((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i);
+    html += `<div class="text-center text-[11px] font-semibold text-zinc-300 pb-2">${d} <span class="text-zinc-500 font-normal">${dt.getDate()}/${dt.getMonth()+1}</span></div>`; });
+  html += `<div class="relative" style="height:${(hi-lo)*H}px">`;
+  for (let t = lo; t < hi; t += 60) html += `<div class="absolute right-2 text-[10px] font-mono text-zinc-500" style="top:${(t-lo)*H - 6}px">${fmtTime(t).replace(':00','')}</div>`;
+  html += `</div>`;
+  for (let d = 0; d < 5; d++) {
+    html += `<div class="relative border-l border-borderDark" style="height:${(hi-lo)*H}px">`;
+    html += `<div class="absolute inset-x-0 bg-emeraldBrand/10" style="top:${(ps-lo)*H}px;height:${(pe-ps)*H}px"></div>`;
+    for (let t = lo; t < hi; t += 60) html += `<div class="absolute inset-x-0 border-t border-borderDark/60" style="top:${(t-lo)*H}px"></div>`;
+    // lanes
+    const day = A.ms.filter(m => m.day === d).sort((a, b) => a.start - b.start || b.dur - a.dur);
+    let cluster = [], cEnd = -1; const placed = [];
+    const flush = () => { const lanes = []; cluster.forEach(m => { let l = lanes.findIndex(e => e <= m.start); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = m.start + m.dur; m._l = l; });
+      cluster.forEach(m => { m._n = lanes.length; placed.push(m); }); cluster = []; };
+    day.forEach(m => { if (cluster.length && m.start >= cEnd) flush(); cluster.push(m); cEnd = Math.max(cEnd, m.start + m.dur); }); flush();
+    placed.forEach(m => {
+      const bad = m.flags.length > 0, w = 100 / m._n;
+      html += `<div class="ev ${bad ? 'bg-crimson/20 border border-crimson/50' : 'bg-violetBrand/20 border border-violetBrand/50'}" data-id="${m.id}"
+        style="top:${(m.start-lo)*H}px;height:${Math.max(18, m.dur*H - 2)}px;left:calc(${m._l*w}% + 2px);width:calc(${w}% - 4px)" title="${esc(m.title)}">
+        <div class="font-semibold text-white truncate">${esc(m.title)}</div>
+        <div class="font-mono ${bad ? 'text-rose-300' : 'text-violet-300'} truncate">${money(m.team)}${m.flags.includes('peak') ? ' · ⚠ peak' : ''}${m.recurring ? ' · ↻' : ''}</div></div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById('grid').innerHTML = html + `</div>`;
+}
+function renderRecs() {
+  const el = document.getElementById('recs');
+  if (!A.recs.length) { el.innerHTML = `<p class="text-xs text-emeraldBrand">✓ No problems found. Your week looks well protected.</p>`; return; }
+  const col = { 'Shorten': 'text-amberBrand', 'Trim people': 'text-crimson', 'Shorten + trim': 'text-rose-300', 'Move': 'text-emeraldBrand', 'Add buffers': 'text-violet-300' };
+  el.innerHTML = (A.totalSave > 0 ? `<div class="bg-emeraldBrand/10 border border-emeraldBrand/30 rounded-xl p-3 text-xs text-zinc-200">
+      Fix these and you save about <b class="text-emeraldBrand font-mono">${money(A.totalSave)}</b> a year of team time (if this week is typical).</div>` : '') +
+    A.recs.slice(0, 10).map(r => `<div class="bg-elevated border border-borderDark rounded-xl p-3">
+      <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-mono uppercase ${col[r.kind]}">${r.kind}</span>
+      ${r.save > 0 ? `<span class="text-[11px] font-mono text-emeraldBrand">saves ${money(r.save)}/yr</span>` : ''}</div>
+      <p class="text-xs text-zinc-300 mt-1">${esc(r.text)}</p></div>`).join('');
+}
+function slotsText() {
+  const s = state.settings, ps = toMin(s.peakStart), pe = toMin(s.peakEnd), protect = document.getElementById('protectPeak').checked;
+  const ws = new Date(s.weekStart + 'T00:00:00'); const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const lines = [];
+  A.gapsByDay.forEach((gaps, d) => {
+    const parts = [];
+    gaps.forEach(([a, b]) => {
+      const segs = protect ? [[a, Math.min(b, ps)], [Math.max(a, pe), b]] : [[a, b]];
+      segs.forEach(([x, y]) => { if (y - x >= 30) parts.push(`${fmtTime(x)} – ${fmtTime(y)}`); });
+    });
+    if (parts.length) { const dt = new Date(ws); dt.setDate(ws.getDate() + d);
+      lines.push(`• ${DAYS[d]} ${dt.getDate()} ${dt.toLocaleString('en', { month: 'short' })}: ${parts.join(', ')}`); }
+  });
+  return lines.length ? `Hi! Here are my open slots this week (${tz}):\n${lines.join('\n')}\n\nPick one that works and I'll send an invite.` : 'No open slots of 30+ min this week.';
+}
+function renderSlots() { document.getElementById('slots').textContent = slotsText(); }
+function reportText() {
+  return `TempoAI week audit\n` +
+    `Meetings: ${A.meetH.toFixed(1)} h across ${A.ms.length} meetings\nYour time cost: ${money(A.weekCost)}/week\n` +
+    `Team cost: ${money(A.weekTeam)}/week (~${money(A.weekTeam * 50)}/year)\nFocus score: ${A.score}/100\n\nWhat to fix:\n` +
+    (A.recs.length ? A.recs.slice(0, 10).map((r, i) => `${i + 1}. [${r.kind}] ${r.text}${r.save > 0 ? ` (saves ${money(r.save)}/yr)` : ''}`).join('\n') : 'Nothing. Week is well protected.') +
+    (A.totalSave > 0 ? `\n\nTotal possible saving: ${money(A.totalSave)}/year` : '');
+}
+
+// ---------- modal ----------
+let editId = null;
+function openModal(m) {
+  editId = m ? m.id : null;
+  document.getElementById('mTitleHead').textContent = m ? 'Edit meeting' : 'Add meeting';
+  document.getElementById('mTitle').value = m ? m.title : '';
+  document.getElementById('mDay').value = m ? m.day : 0;
+  document.getElementById('mStart').value = m ? toHHMM(m.start) : '10:00';
+  document.getElementById('mDur').value = m ? m.dur : 60;
+  document.getElementById('mAtt').value = m ? m.attendees : 4;
+  document.getElementById('mRec').checked = m ? !!m.recurring : false;
+  document.getElementById('mDelete').classList.toggle('hidden', !m);
+  document.getElementById('modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('mTitle').focus(), 50);
+}
+document.getElementById('mForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = { id: editId || 'm' + Math.random().toString(36).slice(2), title: document.getElementById('mTitle').value.trim() || 'Untitled',
+    day: +document.getElementById('mDay').value, start: toMin(document.getElementById('mStart').value),
+    dur: Math.max(5, +document.getElementById('mDur').value || 30), attendees: Math.max(1, +document.getElementById('mAtt').value || 1),
+    recurring: document.getElementById('mRec').checked };
+  state.meetings = state.meetings.filter(x => x.id !== m.id).concat(m);
+  save(); render(); document.getElementById('modal').classList.add('hidden');
+});
+
+// ---------- sample ----------
+function sample() {
+  const S = (title, day, start, dur, attendees, recurring) => ({ id: 'm' + Math.random().toString(36).slice(2), title, day, start: toMin(start), dur, attendees, recurring });
+  state.meetings = [
+    S('Weekly leadership sync', 0, '09:30', 90, 8, true), S('Pipeline review', 0, '11:00', 60, 5, true), S('1:1 with Head of Sales', 0, '15:00', 30, 2, true),
+    S('Daily standup', 0, '10:00', 15, 7, true), S('Daily standup', 1, '10:00', 15, 7, true), S('Daily standup', 2, '10:00', 15, 7, true),
+    S('Daily standup', 3, '10:00', 15, 7, true), S('Daily standup', 4, '10:00', 15, 7, true),
+    S('Investor update prep', 1, '14:00', 60, 3, false), S('Vendor demo', 1, '15:00', 60, 6, false), S('Hiring debrief', 1, '16:00', 60, 5, false), S('Product roadmap', 1, '17:00', 45, 9, false),
+    S('Sales forecast', 1, '09:00', 60, 5, true), S('Ops review', 2, '09:30', 90, 6, true), S('Partner call', 4, '10:30', 60, 3, false),
+    S('Client call — Acme', 2, '11:30', 45, 4, false), S('All-hands', 3, '09:00', 60, 40, true), S('Marketing review', 3, '16:00', 60, 6, true),
+    S('Board deck review', 4, '12:00', 90, 4, false), S('Weekly status update', 4, '16:30', 60, 10, true)
+  ];
+  save(); render(); toast('Sample week loaded', 'Click any meeting to edit it, or import your own calendar.');
+}
+
+// ---------- events ----------
+let tt = null;
+function toast(t, m) { document.getElementById('toastTitle').textContent = t; document.getElementById('toastMsg').textContent = m;
+  const el = document.getElementById('toast'); el.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hidden'), 4500); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch { return false; }
+}
+document.addEventListener('click', async e => {
+  const ev = e.target.closest('.ev'); if (ev) { openModal(state.meetings.find(m => m.id === ev.dataset.id)); return; }
+  const a = e.target.closest('[data-action]'); if (!a) return;
+  const act = a.dataset.action;
+  if (act === 'add') openModal(null);
+  if (act === 'sample') sample();
+  if (act === 'close') document.getElementById('modal').classList.add('hidden');
+  if (act === 'delete') { state.meetings = state.meetings.filter(m => m.id !== editId); save(); render(); document.getElementById('modal').classList.add('hidden'); }
+  if (act === 'clear' && state.meetings.length && confirmClear()) { state.meetings = []; save(); render(); }
+  if (act === 'copy-report') toast(await copy(reportText()) ? 'Audit copied' : 'Copy failed', 'Paste it into an email, WhatsApp or a doc.');
+  if (act === 'copy-slots') toast(await copy(slotsText()) ? 'Free slots copied' : 'Copy failed', 'Paste into WhatsApp, Slack or email.');
+  if (act === 'print') window.print();
+});
+let clearArmed = false;
+function confirmClear() { if (clearArmed) { clearArmed = false; return true; } clearArmed = true; toast('Click Clear again to remove all meetings', 'This cannot be undone.'); setTimeout(() => clearArmed = false, 4000); return false; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('modal').classList.add('hidden'); });
+document.getElementById('protectPeak').addEventListener('change', renderSlots);
+[['sRate','rate',Number],['sTeam','teamRate',Number],['sWeek','weekStart',String],['sPeakS','peakStart',String],['sPeakE','peakEnd',String],['sDayS','dayStart',String],['sDayE','dayEnd',String]]
+  .forEach(([id, k, f]) => document.getElementById(id).addEventListener('change', e => { if (!e.target.value) return; state.settings[k] = f(e.target.value); save(); render(); }));
+document.getElementById('sCur').addEventListener('change', e => { const c = CUR[e.target.value];
+  state.settings.currency = e.target.value; state.settings.rate = c.rate; state.settings.teamRate = c.team; save(); render(); });
+render();
+</script>
+</body>
+</html>

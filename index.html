@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <title>TempoAI — See What Your Meetings Really Cost</title>
+  <meta name="description" content="Free meeting cost audit for founders and CEOs. Import your calendar, see the real cost of every meeting, protect your peak focus hours." />
+  <meta property="og:title" content="TempoAI — See What Your Meetings Really Cost" />
+  <meta property="og:description" content="Free 60-second calendar audit: cost of every meeting, focus score, and what to cut." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0A0C; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 9999px; }
+    .hero-glow { background: radial-gradient(circle at 50% 0%, rgba(225,29,72,0.16) 0%, rgba(16,185,129,0.05) 38%, rgba(10,10,12,0) 70%); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: #24242E; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 9999px;
+      background: #E11D48; border: 2px solid #fff; margin-top: -6px; box-shadow: 0 0 12px rgba(225,29,72,0.65); }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-crimson/30">
+
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-borderDark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-crimson to-violetBrand flex items-center justify-center shadow-lg shadow-crimson/25">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-bold tracking-tight text-lg text-white">Tempo<span class="text-crimson">AI</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-400">
+        <a href="#calculator" class="hover:text-white transition">Cost calculator</a>
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#waitlist" class="hover:text-white transition">Pro early access</a>
+      </nav>
+      <a href="app.html" class="px-4 py-2 rounded-xl bg-crimson hover:bg-rose-500 text-white text-xs font-semibold shadow-lg shadow-crimson/25 transition">Audit my week →</a>
+    </div>
+  </header>
+
+  <section class="hero-glow relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28 border-b border-borderDark/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-7">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-borderDark text-xs text-zinc-300">
+        <span class="w-2 h-2 rounded-full bg-emeraldBrand animate-pulse"></span>
+        <span>For founders, CEOs &amp; people who run teams</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+        See What Your Meetings <span class="text-transparent bg-clip-text bg-gradient-to-r from-crimson via-rose-400 to-amberBrand">Really Cost</span>
+      </h1>
+      <p class="max-w-2xl mx-auto text-sm sm:text-lg text-zinc-400 leading-relaxed">
+        Import your calendar and get a 60-second audit: the cost of every meeting, which ones eat your best focus hours, and exactly what to cut.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+        <a href="app.html" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-crimson hover:bg-rose-500 text-white text-sm font-semibold shadow-xl shadow-crimson/25 transition flex items-center justify-center gap-2">
+          <span>Run my free audit</span><span class="text-xs font-mono bg-black/25 px-2 py-0.5 rounded-md">No signup</span>
+        </a>
+        <a href="#waitlist" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-elevated hover:bg-white/10 border border-borderDark text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+          <span>Join Pro waitlist</span><span class="text-emeraldBrand text-xs font-mono">✦ Google + Outlook sync</span>
+        </a>
+      </div>
+      <div class="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-mono text-zinc-500">
+        <span>💰 Cost tag on every meeting</span><span class="hidden sm:inline">•</span>
+        <span>🛡 Peak-hour focus shield</span><span class="hidden sm:inline">•</span>
+        <span>🔒 Calendar never leaves your browser</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator" class="py-16 sm:py-24 border-b border-borderDark/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+        <span class="text-xs font-mono uppercase tracking-widest text-emeraldBrand">Quick estimate</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">How Much Are Your Meetings Costing You?</h2>
+        <p class="text-xs sm:text-sm text-zinc-400">Move the sliders. For an exact number, run the free audit on your real calendar.</p>
+        <div class="inline-flex rounded-xl bg-surface border border-borderDark p-1 text-xs font-mono">
+          <button type="button" data-cur="INR" class="cur-btn px-3 py-1 rounded-lg">₹ INR</button>
+          <button type="button" data-cur="USD" class="cur-btn px-3 py-1 rounded-lg">$ USD</button>
+        </div>
+      </div>
+      <div class="bg-surface border border-borderDark rounded-3xl p-6 sm:p-8 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="bg-elevated border border-borderDark rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="rateSlider" class="text-xs font-medium text-zinc-300">Your hourly value</label>
+              <span id="rateDisplay" class="font-mono text-lg font-bold text-white bg-surface border border-borderDark px-3 py-1 rounded-xl"></span>
+            </div>
+            <input id="rateSlider" type="range" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-zinc-500"><span id="rMin"></span><span id="rMid"></span><span id="rMax"></span></div>
+          </div>
+          <div class="bg-elevated border border-borderDark rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="hoursSlider" class="text-xs font-medium text-zinc-300">Hours in meetings per week</label>
+              <span id="hoursDisplay" class="font-mono text-lg font-bold text-amberBrand bg-surface border border-borderDark px-3 py-1 rounded-xl"></span>
+            </div>
+            <input id="hoursSlider" type="range" min="5" max="35" step="1" value="18" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-zinc-500"><span>5h (Lean)</span><span>20h (Heavy)</span><span>35h (Burnout)</span></div>
+          </div>
+          <div class="bg-obsidian border border-borderDark rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-2.5 h-10 rounded-full bg-amberBrand shrink-0"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-white truncate">Weekly status meeting</span>
+                  <span id="previewBadgeCost" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amberBrand/20 border border-amberBrand/40 text-amberBrand font-semibold shrink-0"></span>
+                </div>
+                <p class="text-[11px] font-mono text-zinc-400 mt-0.5">2.0h • ⚠ In your peak focus hours (9:30 AM)</p>
+              </div>
+            </div>
+            <a href="app.html" class="px-3 py-1.5 rounded-xl bg-crimson/20 hover:bg-crimson text-crimson hover:text-white border border-crimson/40 text-xs font-semibold shrink-0 transition">Audit mine →</a>
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-elevated border border-crimson/40 rounded-2xl p-6 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-crimson">Your time spent in meetings / year</span>
+              <span class="text-[11px] font-mono text-zinc-400">50 work weeks</span>
+            </div>
+            <div id="annualBurnVal" class="text-4xl sm:text-5xl font-mono font-extrabold text-white tracking-tight"></div>
+            <p class="text-xs text-zinc-400">Your hourly value × your meeting hours. Your team's cost comes on top.</p>
+          </div>
+          <div class="bg-elevated border border-emeraldBrand/40 rounded-2xl p-6 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-emeraldBrand">If you cut 30%</span>
+              <span id="reclaimedHoursVal" class="text-xs font-mono font-semibold text-emeraldBrand"></span>
+            </div>
+            <div id="annualSavedVal" class="text-3xl sm:text-4xl font-mono font-extrabold text-emeraldBrand tracking-tight"></div>
+            <p class="text-xs text-zinc-300">By shortening recurring calls, trimming attendee lists, and keeping mornings for deep work.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-16 sm:py-24 border-b border-borderDark/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+        <span class="text-xs font-mono uppercase tracking-widest text-crimson">What the free audit gives you</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">Treat Your Time Like Money</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-surface border border-borderDark hover:border-amberBrand/50 rounded-3xl p-6 sm:p-7 transition space-y-4">
+          <div class="w-11 h-11 rounded-2xl bg-amberBrand/15 border border-amberBrand/30 flex items-center justify-center text-amberBrand text-lg font-mono font-bold">₹$</div>
+          <h3 class="text-lg font-bold text-white">A cost tag on every meeting</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">Set your hourly value once. Every meeting shows what it costs you and everyone in the room, so low-value calls are easy to decline.</p>
+        </div>
+        <div class="bg-surface border border-borderDark hover:border-crimson/50 rounded-3xl p-6 sm:p-7 transition space-y-4">
+          <div class="w-11 h-11 rounded-2xl bg-crimson/15 border border-crimson/30 flex items-center justify-center text-crimson text-lg">🛡</div>
+          <h3 class="text-lg font-bold text-white">Peak-hour &amp; burnout flags</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">Flags meetings in your best morning hours, 3-hour back-to-back runs, and big meetings that should be smaller.</p>
+        </div>
+        <div class="bg-surface border border-borderDark hover:border-emeraldBrand/50 rounded-3xl p-6 sm:p-7 transition space-y-4">
+          <div class="w-11 h-11 rounded-2xl bg-emeraldBrand/15 border border-emeraldBrand/30 flex items-center justify-center text-emeraldBrand text-lg">✦</div>
+          <h3 class="text-lg font-bold text-white">Focus score &amp; free-slot sharing</h3>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">Get a focus score out of 100, a fix-list with savings, and copy your open slots straight to WhatsApp or Slack.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="waitlist" class="py-16 sm:py-24">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="bg-surface border border-borderDark rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emeraldBrand bg-emeraldBrand/10 border border-emeraldBrand/30 px-3 py-1 rounded-full mb-6">✦ Pro early access</span>
+        <div class="space-y-2 mb-8">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Want It Running on Your Live Calendar?</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">The audit is free today. Pro adds live Google &amp; Outlook sync, a weekly audit in your inbox, and WhatsApp reminders before costly meetings.</p>
+        </div>
+
+        <form id="waitlistForm" class="space-y-5">
+          <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wlName" class="block text-xs font-medium text-zinc-300 mb-1.5">Your name &amp; role</label>
+              <input id="wlName" name="name" type="text" required placeholder="e.g., Arjun Mehta, Founder" class="w-full bg-elevated border border-borderDark focus:border-crimson rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="wlContact" class="block text-xs font-medium text-zinc-300 mb-1.5">Work email or WhatsApp number</label>
+              <input id="wlContact" name="contact" type="text" required placeholder="arjun@company.com or +91 98..." class="w-full bg-elevated border border-borderDark focus:border-crimson rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+            </div>
+          </div>
+          <div class="bg-elevated border border-borderDark rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-semibold text-white">Would you pay <span class="font-mono text-emeraldBrand">₹499/mo ($9)</span> for live calendar sync + weekly audit + reminders?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="cursor-pointer"><input type="radio" name="poll" value="Yes, I'd pay" class="peer sr-only" checked>
+                <div class="px-3.5 py-2.5 rounded-xl border border-borderDark bg-surface peer-checked:border-emeraldBrand peer-checked:bg-emeraldBrand/15 peer-checked:text-emeraldBrand text-xs font-semibold text-center text-zinc-300 transition">Yes, I'd pay</div></label>
+              <label class="cursor-pointer"><input type="radio" name="poll" value="Maybe, want to try first" class="peer sr-only">
+                <div class="px-3.5 py-2.5 rounded-xl border border-borderDark bg-surface peer-checked:border-amberBrand peer-checked:bg-amberBrand/15 peer-checked:text-amberBrand text-xs font-semibold text-center text-zinc-300 transition">Maybe, want to try first</div></label>
+              <label class="cursor-pointer"><input type="radio" name="poll" value="Only the free version" class="peer sr-only">
+                <div class="px-3.5 py-2.5 rounded-xl border border-borderDark bg-surface peer-checked:border-crimson peer-checked:bg-crimson/15 peer-checked:text-crimson text-xs font-semibold text-center text-zinc-300 transition">Only the free version</div></label>
+            </div>
+          </div>
+          <button id="wlSubmit" type="submit" class="w-full py-3.5 rounded-2xl bg-crimson hover:bg-rose-500 text-white text-sm font-semibold shadow-xl shadow-crimson/25 transition">Request Pro early access →</button>
+          <p id="wlError" class="hidden text-xs text-crimson text-center"></p>
+        </form>
+
+        <div id="waitlistSuccess" class="hidden bg-elevated border border-emeraldBrand/40 rounded-2xl p-6 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-emeraldBrand/20 border border-emeraldBrand/40 text-emeraldBrand flex items-center justify-center text-xl mx-auto">✓</div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-white">You're on the Pro early-access list</h3>
+            <p class="text-xs text-zinc-300">We'll reach out personally when sync is ready. Meanwhile, run your free audit.</p>
+          </div>
+          <a href="app.html" class="inline-block px-5 py-2.5 rounded-xl bg-crimson hover:bg-rose-500 text-white text-xs font-semibold transition">Audit my week now →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-borderDark py-8 text-xs text-zinc-500">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div><span class="font-bold text-zinc-300">Tempo<span class="text-crimson">AI</span></span> — Meeting cost audit for busy leaders</div>
+      <div>Your calendar is processed in your browser and never uploaded.</div>
+    </div>
+  </footer>
+
+  <script>
+    const CUR = {
+      INR: { sym: '₹', loc: 'en-IN', min: 500, max: 20000, step: 250, def: 3000 },
+      USD: { sym: '$', loc: 'en-US', min: 50, max: 1000, step: 25, def: 150 }
+    };
+    let cur = 'INR';
+    try { const saved = localStorage.getItem('tempoai_cur'); if (CUR[saved]) cur = saved;
+      else if (!/Asia\/(Calcutta|Kolkata)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) cur = 'USD'; } catch {}
+    const money = n => CUR[cur].sym + Math.round(n).toLocaleString(CUR[cur].loc);
+
+    function setCurrency(c) {
+      cur = c; try { localStorage.setItem('tempoai_cur', c); } catch {}
+      const cfg = CUR[c], s = document.getElementById('rateSlider');
+      s.min = cfg.min; s.max = cfg.max; s.step = cfg.step; s.value = cfg.def;
+      document.getElementById('rMin').textContent = money(cfg.min);
+      document.getElementById('rMid').textContent = money((cfg.min + cfg.max) / 2);
+      document.getElementById('rMax').textContent = money(cfg.max);
+      document.querySelectorAll('.cur-btn').forEach(b => b.className = 'cur-btn px-3 py-1 rounded-lg ' + (b.dataset.cur === c ? 'bg-crimson text-white' : 'text-zinc-400'));
+      update();
+    }
+    function update() {
+      const rate = +document.getElementById('rateSlider').value, hours = +document.getElementById('hoursSlider').value;
+      const burn = rate * hours * 50;
+      document.getElementById('rateDisplay').textContent = money(rate) + '/hr';
+      document.getElementById('hoursDisplay').textContent = hours + ' hrs/wk';
+      document.getElementById('previewBadgeCost').textContent = money(rate * 2);
+      document.getElementById('annualBurnVal').textContent = money(burn);
+      document.getElementById('reclaimedHoursVal').textContent = '+' + Math.round(hours * 0.3 * 50) + ' focus hrs/yr';
+      document.getElementById('annualSavedVal').textContent = money(burn * 0.3) + ' / yr';
+    }
+    document.getElementById('rateSlider').addEventListener('input', update);
+    document.getElementById('hoursSlider').addEventListener('input', update);
+    document.querySelectorAll('.cur-btn').forEach(b => b.addEventListener('click', () => setCurrency(b.dataset.cur)));
+    setCurrency(cur);
+
+    // ============================================================
+    // WAITLIST SETUP: put the email address where you want sign-ups.
+    // Free service: formsubmit.co (no account needed).
+    // ============================================================
+    const WAITLIST_EMAIL = 'jacobblackvampire@gmail.com';
+
+    document.getElementById('waitlistForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target, btn = document.getElementById('wlSubmit'), err = document.getElementById('wlError');
+      const fd = new FormData(form);
+      if (fd.get('_honey')) return; // bot
+      btn.disabled = true; btn.textContent = 'Sending…'; err.classList.add('hidden');
+      try {
+        if (WAITLIST_EMAIL.startsWith('YOUR_EMAIL')) throw new Error('not set up');
+        const res = await fetch('https://formsubmit.co/ajax/' + WAITLIST_EMAIL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ Name: fd.get('name'), Contact: fd.get('contact'), 'Would pay': fd.get('poll'),
+            _subject: 'New TempoAI waitlist sign-up', _template: 'table', _captcha: 'false' }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
+        form.classList.add('hidden');
+        document.getElementById('waitlistSuccess').classList.remove('hidden');
+      } catch {
+        err.textContent = "Couldn't send right now. Please try again in a minute.";
+        err.classList.remove('hidden');
+      } finally { btn.disabled = false; btn.textContent = 'Request Pro early access →'; }
+    });
+  </script>
+</body>
+</html>
