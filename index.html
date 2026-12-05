@@ -252,10 +252,11 @@
     setCurrency(cur);
 
     // ============================================================
-    // WAITLIST SETUP: put the email address where you want sign-ups.
-    // Free service: formsubmit.co (no account needed).
+    // WAITLIST: sends each sign-up to the "TempoAI Waitlist" Google Form.
+    // See answers in Google Forms -> Responses (or link it to a Sheet).
     // ============================================================
-    const WAITLIST_EMAIL = 'jacobblackvampire@gmail.com';
+    const GFORM = 'https://docs.google.com/forms/d/e/1FAIpQLSci-C-fSbxIN6CRpeDjjjwSKgDo5EW6Py_mNp24ZrtnRzDJ8w/formResponse';
+    const GFIELDS = { name: 'entry.1104327554', contact: 'entry.1618643815', poll: 'entry.1802935355' };
 
     document.getElementById('waitlistForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -264,17 +265,14 @@
       if (fd.get('_honey')) return; // bot
       btn.disabled = true; btn.textContent = 'Sending…'; err.classList.add('hidden');
       try {
-        if (WAITLIST_EMAIL.startsWith('YOUR_EMAIL')) throw new Error('not set up');
-        const res = await fetch('https://formsubmit.co/ajax/' + WAITLIST_EMAIL, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ Name: fd.get('name'), Contact: fd.get('contact'), 'Would pay': fd.get('poll'),
-            _subject: 'New TempoAI waitlist sign-up', _template: 'table', _captcha: 'false' }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
+        const body = new URLSearchParams();
+        Object.entries(GFIELDS).forEach(([k, id]) => body.append(id, fd.get(k) || ''));
+        // Google Forms does not allow reading the reply from other sites, so a sent request counts as success.
+        await fetch(GFORM, { method: 'POST', mode: 'no-cors', body });
         form.classList.add('hidden');
         document.getElementById('waitlistSuccess').classList.remove('hidden');
       } catch {
-        err.textContent = "Couldn't send right now. Please try again in a minute.";
+        err.textContent = "Couldn't send. Please check your internet and try again.";
         err.classList.remove('hidden');
       } finally { btn.disabled = false; btn.textContent = 'Request Pro early access →'; }
     });
