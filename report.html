@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#FFC73A" />
+  <title>TempoAI: a shared week of meetings</title>
+  <meta name="description" content="A shared TempoAI report." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><button type="button" id="printBtn" class="btn">Print</button><a class="btn main" href="app.html">Check my own week</a></div></div></header>
+<main class="wrap"><div style="margin:28px 0 18px"><h1 id="title" style="font-size:2.4rem">Opening report…</h1><p id="sub" class="soft"></p></div>
+<div id="content" hidden style="margin-bottom:48px"><section id="stats"></section><div class="cols"><div class="card noprint"><h2>The week</h2><div id="grid"></div></div><div class="card stack"><h2>Easy fixes</h2><div id="recs" class="stack"></div></div></div></div></main>
+<script type="module" src="js/report.js"></script>
+</body>
+</html>
