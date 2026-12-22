@@ -46,7 +46,7 @@ export function cleanMeeting(m) {
   if (o.recurring) o.perYear = num(m.perYear, 1, 250, WEEKS);
   if (typeof m.key === 'string') o.key = m.key.slice(0, 300);
   if (m.worth === 1 || m.worth === -1) o.worth = m.worth;
-  for (const f of ['imp', 'edited', 'sample']) if (m[f]) o[f] = true;
+  for (const f of ['imp', 'g', 'edited', 'sample']) if (m[f]) o[f] = true;
   return o;
 }
 export const cleanMeetings = a => (Array.isArray(a) ? a : []).slice(0, 300).map(cleanMeeting).filter(Boolean);

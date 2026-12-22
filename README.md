@@ -14,6 +14,7 @@ It runs entirely in the browser on GitHub Pages. There is no server.
 
 - `index.html`, `app.html`, `report.html`, `privacy.html`: the pages. `styles.css`: the look.
 - `js/core.js`: costs, score, fixes, share links. `js/ics.js`: reads calendar files. `js/view.js`: drawing. `js/app.js`, `js/home.js`, `js/report.js`: one per page.
+- `js/google.js`: reads Google Calendar in the browser (read-only). Needs `GOOGLE_CLIENT_ID` in `js/config.js`.
 - `js/plan.js`: the free month and unlock codes. `live.html`: the live meeting clock. `sw.js`: opens without internet.
 - `js/ical.js`: the [ical.js](https://github.com/kewisch/ical.js) library, version 2.2.1 (MPL-2.0).
 

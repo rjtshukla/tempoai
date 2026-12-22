@@ -96,3 +96,6 @@ export function expandWeek({ events, moved }, week) {
   }
   return { meetings: out, weekend };
 }
+
+// Times a year for a Google event's repeat rules, e.g. ['RRULE:FREQ=MONTHLY'].
+export function perYearOf(rules) { const r = (rules || []).find(x => x.startsWith('RRULE:')); return r ? Math.max(1, perYear(ICAL.Recur.fromString(r.slice(6)))) : 50; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://www.googleapis.com https://oauth2.googleapis.com; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FFC73A" />
   <title>TempoAI: check my week</title>
@@ -16,15 +16,17 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><label class="btn main">Add my calendar<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn" data-action="add">Add a meeting</button><a class="btn hidephone" href="live.html">Live clock</a></div></div></header>
+<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><label class="btn main">Add a calendar file<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn" data-action="add">Add a meeting</button><a class="btn hidephone" href="live.html">Live clock</a></div></div></header>
 <main class="wrap"><h1 class="vh">Check my week</h1>
 <div id="planBar" class="planbar noprint"><p id="planText"></p><button type="button" class="btn sm" data-action="plan" id="planBtn">See the plan</button></div>
+<div id="gBar" class="planbar gbar noprint" hidden><p id="gText" aria-live="polite"></p><div class="row"><button type="button" class="btn sm" data-action="google" id="gBtn"></button><button type="button" class="btn plain sm" data-action="google-off">Disconnect</button></div></div>
+<div class="planbar gbar noprint" id="gOffer" hidden><p>Use Google Calendar? Connect it and your meetings stay up to date.</p><button type="button" class="btn sm" data-action="google">Connect Google Calendar</button></div>
 <nav class="weekbar between noprint" aria-label="Choose a week"><div class="row"><button type="button" class="btn sm" data-action="prev" aria-label="Week before">◀</button><div id="weekName" aria-live="polite"></div><button type="button" class="btn sm" data-action="next" aria-label="Week after">▶</button><button type="button" class="btn sm hidephone" data-action="today">This week</button></div>
   <div class="row"><button type="button" id="undoBtn" class="btn sm" data-action="undo" hidden>↶ Undo</button><button type="button" id="clearBtn" class="btn plain sm" data-action="clear" hidden>Clear this week</button></div></nav>
 
 <section id="empty" class="card start stack center" hidden><div data-clock="good"></div><h2 id="emptyTitle"></h2><p>Pick the easiest way to start.</p>
-  <div class="row" style="justify-content:center"><label class="btn main lg">Add my calendar<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn lg" data-action="sample">Show me an example</button><button type="button" class="btn lg" data-action="add">Type in a meeting</button></div>
-  <details style="text-align:left"><summary>How do I get my calendar file?</summary><div class="stack"><p><b>Google Calendar:</b> on a computer, open Settings, then "Import &amp; export", then "Export". Open the zip file you get. Inside is a file ending in .ics. Choose that one here.</p><p><b>Outlook on a Windows computer:</b> open your calendar, then File, then "Save Calendar".</p><p><b>Apple Calendar on a Mac:</b> File, then "Export", then "Export".</p><p class="soft">Your file is opened on your own device. It is never uploaded.</p></div></details></section>
+  <div class="row" style="justify-content:center"><button type="button" class="btn main lg" data-action="google" data-google hidden>Connect Google Calendar</button><label class="btn lg" id="fileBtn">Add a calendar file<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn lg" data-action="sample">Show me an example</button><button type="button" class="btn lg" data-action="add">Type in a meeting</button></div>
+  <p class="small soft" data-google hidden>TempoAI can only look at your calendar. It can never change it.</p><details style="text-align:left"><summary>How do I get my calendar file?</summary><div class="stack"><p><b>Google Calendar:</b> on a computer, open Settings, then "Import &amp; export", then "Export". Open the zip file you get. Inside is a file ending in .ics. Choose that one here.</p><p><b>Outlook on a Windows computer:</b> open your calendar, then File, then "Save Calendar".</p><p><b>Apple Calendar on a Mac:</b> File, then "Export", then "Export".</p><p class="soft">Your file is opened on your own device. It is never uploaded.</p></div></details></section>
 
 <section id="today" class="card" hidden></section>
 <section id="stats" hidden></section>

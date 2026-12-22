@@ -1,6 +1,6 @@
 import { CUR, money } from './core.js';
 import { clock, support } from './view.js';
-import { PAY_LINK, PRICE } from './config.js';
+import { GOOGLE_CLIENT_ID, PAY_LINK, PRICE } from './config.js';
 import { installApp } from './plan.js';
 const $ = id => document.getElementById(id), R = { INR: [100, 5000, 50, 500], USD: [10, 300, 5, 50] };
 let cur = /Asia\/(Calcutta|Kolkata)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'INR' : 'USD';
@@ -15,4 +15,5 @@ document.querySelectorAll('[data-clock]').forEach(x => { x.innerHTML = clock(x.d
 
 document.querySelectorAll('[data-price]').forEach(x => { x.textContent = PRICE; });
 if (PAY_LINK) document.querySelectorAll('[data-buy]').forEach(x => { x.href = PAY_LINK; x.hidden = false; });
+if (GOOGLE_CLIENT_ID) { document.querySelectorAll('[data-google]').forEach(x => { x.hidden = false; }); document.querySelectorAll('[data-nogoogle]').forEach(x => { x.hidden = true; }); }
 support(); installApp();

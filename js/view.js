@@ -16,7 +16,7 @@ export function renderStats(A, cur, shared) {
   const say = { good: ['Looking good!', 'You have plenty of quiet time to think.'], ok: ['Getting busy', 'A few small changes would give you more quiet time.'], bad: ['Too many meetings', 'Meetings are eating your best hours. Try the fixes below.'] }[mood];
   const card = (l, v, s) => `<div class="card"><div class="small soft">${l}</div><div class="big">${v}</div><div class="small soft">${s}</div></div>`;
   $('stats').innerHTML = `<div class="card mood ${mood}">${clock(mood)}<div><h2>${say[0]}</h2><p>${say[1]}</p><p class="small"><b>Focus score: ${A.score} out of 100</b></p></div></div>` +
-    card('Time in meetings', `${+A.meetH.toFixed(1)} hours`, `${A.ms.length} meeting${A.ms.length === 1 ? '' : 's'}`) + card('Cost for everyone', $$(A.weekTeam), `about ${$$(A.weekTeam * WEEKS)} a year`) + card(shared ? "Cost of the sender's time" : 'Cost of your own time', $$(A.weekCost), 'this week');
+    card('Time in meetings', `${+A.meetH.toFixed(1)} hour${+A.meetH.toFixed(1) === 1 ? "" : "s"}`, `${A.ms.length} meeting${A.ms.length === 1 ? '' : 's'}`) + card('Cost for everyone', $$(A.weekTeam), `about ${$$(A.weekTeam * WEEKS)} a year`) + card(shared ? "Cost of the sender's time" : 'Cost of your own time', $$(A.weekCost), 'this week');
 }
 export function renderGrid(A, s, week, editable) {
   const ps = toMin(s.peakStart), pe = toMin(s.peakEnd), H = 0.95, tag = editable ? 'button' : 'div', attr = m => (editable ? `type="button" data-id="${esc(m.id)}"` : '');

@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { analyze, cleanMeeting, cleanSettings, cleanWeeks, focusICS, isMonday, packReport, slotsText, unpackReport } from '../js/core.js';
-import { expandWeek, parseICS } from '../js/ics.js';
+import { toMeetings } from '../js/google.js';
+import { perYearOf, expandWeek, parseICS } from '../js/ics.js';
 const ev = (...l) => ['BEGIN:VEVENT', ...l, 'END:VEVENT'].join('\r\n');
 const cal = (...e) => ['BEGIN:VCALENDAR', 'VERSION:2.0', ...e, 'END:VCALENDAR'].join('\r\n');
 const at = (week, ...e) => expandWeek(parseICS(cal(...e)), week).meetings.map(m => `${m.title}@${m.day}/${m.start}/${m.dur}`).sort();
@@ -95,4 +96,11 @@ test('share link: names hidden unless chosen, same figures, bad links rejected',
 test('worth-it answers are kept but never shared', async () => {
   const m = M({ worth: -1 }); assert.equal(m.worth, -1); assert.equal(M({ worth: 5 }).worth, undefined);
   assert.equal((await unpackReport(await packReport({ week: W, settings: S, meetings: [m] }))).meetings[0].worth, undefined);
+});
+test('Google events become meetings with the same rules as files', () => {
+  const g = (id, o = {}) => ({ id, status: 'confirmed', summary: id, start: { dateTime: '2026-12-22T10:00:00+05:30' }, end: { dateTime: '2026-12-22T11:00:00+05:30' }, ...o });
+  const r = toMeetings([g('a', { attendees: [{ self: true, responseStatus: 'accepted' }, { responseStatus: 'needsAction' }, { responseStatus: 'declined' }, { resource: true }, { additionalGuests: 2 }] }), g('ny', { start: { dateTime: '2026-12-20T21:00:00-05:00' }, end: { dateTime: '2026-12-20T21:30:00-05:00' }, recurringEventId: 'R' }),
+    g('x1', { status: 'cancelled' }), g('x2', { transparency: 'transparent' }), g('x3', { start: { date: '2026-12-22' }, end: { date: '2026-12-23' } }), g('x4', { eventType: 'focusTime' }), g('x5', { attendees: [{ self: true, responseStatus: 'declined' }] }), g('x6', { start: { dateTime: '2026-12-26T10:00:00+05:30' }, end: { dateTime: '2026-12-26T11:00:00+05:30' } })], { R: 12 });
+  assert.deepEqual(Object.keys(r), [W]); assert.deepEqual(r[W].map(m => [m.title, m.day, m.start, m.dur, m.attendees, m.recurring, m.perYear]), [['a', 1, 600, 60, 5, false, undefined], ['ny', 0, 450, 30, 2, true, 12]]);
+  assert.equal(perYearOf(['EXDATE:x', 'RRULE:FREQ=MONTHLY']), 12); assert.equal(perYearOf(undefined), 50);
 });

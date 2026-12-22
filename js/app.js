@@ -1,6 +1,7 @@
 import { addDays, analyze, cleanMeeting, cleanMeetings, cleanSettings, cleanWeeks, CUR, dateOf, esc, focusICS, isoDate, mondayOf, money, newId, packReport, reportText, slotsText, toHHMM, toMin } from './core.js';
 import { expandWeek, parseICS } from './ics.js';
 import { PAY_LINK, PRICE } from './config.js';
+import * as google from './google.js';
 import { getPlan, installApp, unlock } from './plan.js';
 import { clock, support, renderGrid, renderRecs, renderStats, time } from './view.js';
 
@@ -25,7 +26,8 @@ let files = store.get(FILES) || {}, parsed = {};
 const meetings = () => state.weeks[week] || [], $$ = n => money(n, state.settings.currency);
 function save() { state.weeks = Object.fromEntries(Object.entries(state.weeks).sort(([a], [b]) => (a < b ? -1 : 1))); if (!store.set(KEY, state)) toast('Not saved', "Your browser's storage is full or blocked, so changes will be lost when you close this page."); }
 function setWeek(list, w = week) { state.weeks[w] = cleanMeetings(list); save(); }
-function change(list) { undo = { week, list: meetings() }; setWeek(list); render(); }
+const HID = 'tempoai_hidden', hidden = new Set([].concat(store.get(HID) || [])), keepHidden = () => store.set(HID, [...hidden].slice(-2000)); // Google meetings removed here stay removed
+function change(list) { undo = { week, list: meetings() }; const left = new Set(list.map(m => m.key)); meetings().forEach(m => { if (m.g && !left.has(m.key)) hidden.add(m.key); }); keepHidden(); setWeek(list); render(); }
 
 // ---------- calendar files ----------
 function refresh(w) { // rebuild a week from the calendar files, keeping meetings added or changed by hand
@@ -48,7 +50,7 @@ async function importFiles(input) {
   const r = refresh(week); undo = null; render();
   toast(r.added ? `Added ${r.added} meeting${r.added > 1 ? 's' : ''}` : 'No meetings this week', [r.added ? 'Use the arrows to see other weeks.' : 'Use the arrows to find a week with meetings.', r.weekend ? 'Weekend meetings are not shown.' : '', bad.length ? `Couldn't read ${bad.join(', ')}.` : '', kept ? '' : 'This calendar is too big to remember, so add it again next time.'].filter(Boolean).join(' '));
 }
-function go(w) { week = w; all = false; if (!state.weeks[w]) refresh(w); render(); }
+function go(w) { week = w; all = false; if (!state.weeks[w]) refresh(w); render(); if (google.hasAccess() && !gWeeks.has(w)) syncGoogle([w]); }
 
 // ---------- screen ----------
 const SET = { sCur: 'currency', sRate: 'rate', sTeam: 'teamRate', sPeakS: 'peakStart', sPeakE: 'peakEnd', sDayS: 'dayStart', sDayE: 'dayEnd' };
@@ -56,7 +58,7 @@ function render() {
   const s = state.settings; for (const [id, k] of Object.entries(SET)) if (document.activeElement !== $(id)) $(id).value = s[k];
   $('sWeek').value = week; const f = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); $('weekName').textContent = `${f(dateOf(week))} to ${f(dateOf(addDays(week, 4)))}`;
   A = analyze(s, meetings()); const has = meetings().length > 0, any = Object.values(state.weeks).some(w => w.length);
-  $('empty').hidden = has; $('stats').hidden = !has; $('mainArea').hidden = !has; $('undoBtn').hidden = !undo; $('clearBtn').hidden = !has;
+  $('empty').hidden = has; $('stats').hidden = !has; $('mainArea').hidden = !has; $('undoBtn').hidden = !undo; $('gOffer').hidden = !has || !google.available || !!google.info().on; $('clearBtn').hidden = !has;
   $('emptyTitle').textContent = any ? 'No meetings this week' : "Let's look at your week";
   if (has) { renderStats(A, s.currency); renderGrid(A, s, week, true); renderRecs(A, s.currency, all ? 'all' : true); $('slots').textContent = slotsText(A, s, week, $('protectPeak').checked); }
   renderToday();
@@ -111,14 +113,16 @@ function openPlan() {
 const locked = () => { if (plan.locked) openPlan(); return plan.locked; };
 async function useCode(text) { const r = await unlock(text); if (r === 'ok') { plan = await getPlan(); showPlan(); closeDialogs(); toast('Unlocked. Thank you!', `Your plan is active until ${longDate(plan.until)}.`); } return r; }
 $('codeForm').addEventListener('submit', async e => { e.preventDefault(); const r = await useCode($('code').value); if (r !== 'ok') $('codeErr').textContent = r === 'old' ? 'This code has run out. Buy another month to get a new one.' : 'That code is not right. Copy all of it and try again.'; else $('code').value = ''; });
-const PAID = new Set(['add', 'sample', 'share', 'copy-report', 'copy-slots', 'focus']);
+const PAID = new Set(['google', 'add', 'sample', 'share', 'copy-report', 'copy-slots', 'focus']);
 const actions = {
   plan: openPlan,
+  google: () => { if (google.hasAccess()) return syncGoogle(null, true); if (!navigator.onLine) return toast('No internet', 'Connect to the internet and try again.'); google.signIn(false); },
+  'google-off': () => { if (!confirm('Disconnect Google Calendar? Meetings already here will stay.')) return; google.disconnect(); hidden.clear(); keepHidden(); gWeeks.clear(); showGoogle(); toast('Disconnected', 'TempoAI can no longer see your Google Calendar.'); },
   add: () => openMeeting(null), close: closeDialogs, prev: () => go(addDays(week, -7)), next: () => go(addDays(week, 7)), today: () => go(thisWeek()), more: () => { all = true; render(); },
   sample: () => { if (!meetings().some(m => !m.sample) || confirm('Replace the meetings in this week with the example?')) sample(); },
   delete: () => { change(meetings().filter(m => m.id !== editId)); closeDialogs(); toast('Meeting removed', 'Changed your mind? Press Undo.'); },
   clear: () => { if (confirm('Remove all meetings from this week?')) { change([]); toast('Week cleared', 'Changed your mind? Press Undo.'); } },
-  undo: () => { week = undo.week; const l = undo.list; undo = null; setWeek(l); render(); toast('Undone', 'Your last change was reversed.'); },
+  undo: () => { week = undo.week; const l = undo.list; undo = null; l.forEach(m => hidden.delete(m.key)); keepHidden(); setWeek(l); render(); toast('Undone', 'Your last change was reversed.'); },
   'copy-report': () => copied(reportText(A, state.settings.currency, week), 'Now paste it into WhatsApp or an email.'), 'copy-slots': () => copied($('slots').textContent, 'Now paste it into WhatsApp or an email.'), print: () => print(),
   focus: () => { const f = focusICS(state.settings, meetings(), week); if (!f.count) return toast('No quiet time left', 'Your best thinking hours are full this week. Try moving a meeting first.'); download(`quiet-time-${week}.ics`, 'text/calendar', f.text); toast('Quiet time saved to a file', 'Open the file to add it to your calendar.'); },
   share: async () => { $('hideTitles').checked = true; await makeShare(); openDialog('shareModal'); }, 'copy-share': () => copied($('shareLink').value, 'Anyone who has this link can see the report.'),
@@ -161,3 +165,37 @@ render();
 showPlan(); support(); installApp();
 async function codeFromLink() { const m = /unlock=([\w-]+)/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname); const r = await useCode(m[1]); if (r !== 'ok') toast('That unlock link did not work', r === 'old' ? 'It has run out. Buy another month to get a new one.' : 'Copy the whole link and try again.'); }
 codeFromLink(); addEventListener('hashchange', codeFromLink);
+
+// ---------- Google Calendar ----------
+let busy = false; const gWeeks = new Set();
+function showGoogle() {
+  const i = google.info(); document.querySelectorAll('[data-google]').forEach(x => { x.hidden = !google.available || !!i.on; }); $('fileBtn').classList.toggle('main', !google.available || !!i.on); $('gBar').hidden = !google.available || !i.on; $('gOffer').hidden = !meetings().length || !google.available || !!i.on; if (!i.on) return;
+  const need = !google.hasAccess(), at = i.last ? new Date(i.last).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+  $('gText').textContent = busy ? 'Getting your latest meetings…' : need && i.stuck ? 'Google needs you to sign in again.' : at ? `Google Calendar connected. Updated ${at}.` : 'Google Calendar connected.'; $('gBtn').textContent = need && i.stuck ? 'Sign in' : 'Update now';
+}
+async function syncGoogle(weeks, tell) {
+  if (busy || plan.locked || !google.hasAccess()) return; busy = true; showGoogle();
+  weeks ||= Array.from({ length: 9 }, (_, n) => addDays(thisWeek(), (n - 4) * 7)).concat(week); weeks = [...new Set(weeks)].sort();
+  try {
+    const near = weeks.filter((w, i) => !i || w === addDays(weeks[i - 1], 7)), got = await google.load(near[0], near[near.length - 1]); // one request for the weeks in a row
+    for (const w of weeks.filter(w => !near.includes(w))) got[w] = (await google.load(w, w))[w];
+    if (!google.info().on) return; // disconnected while loading
+    let changed = false;
+    for (const w of weeks) {
+      const now = (got[w] || []).filter(m => !hidden.has(m.key)), keys = new Set(now.map(m => m.key)), uids = new Set(now.map(m => m.uid)), old = state.weeks[w] || [], prev = new Map(old.filter(m => m.g).map(m => [m.key, m]));
+      const list = old.filter(m => !m.sample && !m.g && !(m.imp && !m.edited && uids.has((m.key || '').split('|')[0])));
+      for (const m of now) { const p = prev.get(m.key); list.push(p?.edited ? p : { ...m, id: p?.id || newId(), worth: p?.worth }); }
+      gWeeks.add(w); if (!list.length && !old.length) continue;
+      const clean = cleanMeetings(list), key = a => JSON.stringify([...a].sort((x, y) => (x.id < y.id ? -1 : 1))); if (key(clean) !== key(cleanMeetings(old))) { state.weeks[w] = clean; changed = true; if (undo?.week === w) undo = null; }
+    }
+    if (changed) { save(); render(); }
+    if (tell) toast('Your calendar is up to date', meetings().length ? 'New and changed meetings are here.' : 'No meetings this week. Use the arrows to see other weeks.');
+  } catch (e) { if (e.message === 'signin') google.setInfo({ stuck: true }); if (tell) toast("Couldn't update", navigator.onLine ? 'Google did not answer. Please try again in a minute.' : 'You are not connected to the internet.'); } finally { busy = false; showGoogle(); }
+}
+const calm = () => !document.querySelector('.dialog:not([hidden])') && !undo && !/INPUT|SELECT/.test(document.activeElement?.tagName || '');
+function keepFresh() { if (!google.info().on || plan.locked || document.hidden) return; if (google.hasAccess()) { if (Date.now() - (google.info().last || 0) > 120000) syncGoogle(); } else if (calm() && google.canRenew()) google.signIn(true); }
+if (google.available) {
+  const first = !google.info().last, a = google.answer(); showGoogle();
+  if (a === 'ok') syncGoogle(null, first); else if (a === 'no') toast('Not connected', 'Google Calendar was not connected. You can try again, or add a calendar file.'); else if (google.info().on) { if (google.hasAccess()) syncGoogle(); else if (!a) keepFresh(); } else if (a) toast('Not connected', 'Something went wrong. Please try again.');
+  document.addEventListener('visibilitychange', keepFresh); addEventListener('online', keepFresh); setInterval(keepFresh, 300000);
+}
