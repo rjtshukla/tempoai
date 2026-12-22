@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FFC73A" />
   <title>TempoAI: check my week</title>
   <meta name="description" content="Add your calendar and see what your meetings cost." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><label class="btn main">Add my calendar<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn" data-action="add">Add a meeting</button></div></div></header>
+<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><label class="btn main">Add my calendar<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn" data-action="add">Add a meeting</button><a class="btn hidephone" href="live.html">Live clock</a></div></div></header>
 <main class="wrap"><h1 class="vh">Check my week</h1>
+<div id="planBar" class="planbar noprint"><p id="planText"></p><button type="button" class="btn sm" data-action="plan" id="planBtn">See the plan</button></div>
 <nav class="weekbar between noprint" aria-label="Choose a week"><div class="row"><button type="button" class="btn sm" data-action="prev" aria-label="Week before">◀</button><div id="weekName" aria-live="polite"></div><button type="button" class="btn sm" data-action="next" aria-label="Week after">▶</button><button type="button" class="btn sm hidephone" data-action="today">This week</button></div>
   <div class="row"><button type="button" id="undoBtn" class="btn sm" data-action="undo" hidden>↶ Undo</button><button type="button" id="clearBtn" class="btn plain sm" data-action="clear" hidden>Clear this week</button></div></nav>
 
@@ -23,6 +26,7 @@
   <div class="row" style="justify-content:center"><label class="btn main lg">Add my calendar<input class="ics vh" type="file" accept=".ics,text/calendar" multiple /></label><button type="button" class="btn lg" data-action="sample">Show me an example</button><button type="button" class="btn lg" data-action="add">Type in a meeting</button></div>
   <details style="text-align:left"><summary>How do I get my calendar file?</summary><div class="stack"><p><b>Google Calendar:</b> on a computer, open Settings, then "Import &amp; export", then "Export". Open the zip file you get. Inside is a file ending in .ics. Choose that one here.</p><p><b>Outlook on a Windows computer:</b> open your calendar, then File, then "Save Calendar".</p><p><b>Apple Calendar on a Mac:</b> File, then "Export", then "Export".</p><p class="soft">Your file is opened on your own device. It is never uploaded.</p></div></details></section>
 
+<section id="today" class="card" hidden></section>
 <section id="stats" hidden></section>
 <section id="mainArea" hidden><div class="cols">
   <div class="card noprint"><h2>Your week</h2><p class="small soft">Tap a meeting to change it.</p><div class="key small" style="margin-top:8px"><span><i style="background:#E98B75"></i>Could be better</span><span><i style="background:#92B9E3"></i>Fine</span><span class="hidephone"><i style="background:#FFE08A"></i>Your best thinking time</span></div><div id="grid"></div></div>
@@ -52,8 +56,10 @@
 <div id="shareModal" class="dialog noprint" hidden><div class="card stack" role="dialog" aria-modal="true" aria-labelledby="shareHead"><h2 id="shareHead">Share this week</h2><p>Anyone with this link can see your meeting times, how many people were there, and the pay amounts you entered.</p>
  <label class="check"><input id="hideTitles" type="checkbox" /> Hide meeting names</label><div class="field"><label for="shareLink">Your link</label><input id="shareLink" readonly /></div><p class="small soft">The report is inside the link itself, so a link you've sent can't be taken back.</p>
  <div class="row"><button type="button" class="btn main" data-action="copy-share">Copy link</button><button type="button" class="btn" data-action="close">Done</button></div></div></div>
+<div id="planModal" class="dialog noprint" hidden><div class="card stack" role="dialog" aria-modal="true" aria-labelledby="planHead"><h2 id="planHead"></h2><p id="planMsg"></p><div class="save"><b id="planPrice" style="font-size:1.4rem"></b><br />No automatic charges. Pay again only if you want to.</div><a id="buyBtn" class="btn main lg" target="_blank" rel="noopener" hidden>Buy now</a>
+ <form id="codeForm" class="stack"><div class="field"><label for="code">Already paid? Paste your unlock code</label><input id="code" autocomplete="off" required /></div><p id="codeErr" class="err" role="alert"></p><div class="row"><button type="submit" class="btn">Unlock</button><button type="button" class="btn" data-action="close">Close</button></div></form></div></div>
 <div id="toast" role="status" hidden><div id="toastTitle"></div><div id="toastMsg"></div></div>
-<footer class="wrap small soft noprint"><p>Your calendar file is opened on your own device and is never uploaded. <a href="privacy.html">How we treat your data</a></p></footer>
+<footer class="wrap small soft noprint"><p>Your calendar file is opened on your own device and is never uploaded.</p><p class="row"><a href="live.html">Live meeting clock</a><a href="./#price">Price</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a data-support hidden>Contact us</a></p></footer>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

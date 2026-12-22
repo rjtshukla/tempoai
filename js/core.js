@@ -45,6 +45,7 @@ export function cleanMeeting(m) {
     attendees: Math.round(num(m.attendees, 1, 5000, 2)), recurring: !!m.recurring };
   if (o.recurring) o.perYear = num(m.perYear, 1, 250, WEEKS);
   if (typeof m.key === 'string') o.key = m.key.slice(0, 300);
+  if (m.worth === 1 || m.worth === -1) o.worth = m.worth;
   for (const f of ['imp', 'edited', 'sample']) if (m[f]) o[f] = true;
   return o;
 }

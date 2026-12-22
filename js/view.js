@@ -1,6 +1,8 @@
 // Drawing shared by the app and the shared report page.
 import { DAYS, KIND, WEEKS, addDays, dateOf, esc, fmtTime, money, toMin } from './core.js';
+import { SUPPORT } from './config.js';
 const $ = id => document.getElementById(id);
+export const support = () => { if (SUPPORT) document.querySelectorAll('[data-support]').forEach(x => { x.href = SUPPORT; x.hidden = false; }); };
 export const time = m => fmtTime(m).replace(':00', '');
 // The clock's face follows the focus score: happy, so-so or worn out.
 export function clock(mood) {

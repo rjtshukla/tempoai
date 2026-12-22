@@ -92,3 +92,7 @@ test('share link: names hidden unless chosen, same figures, bad links rejected',
   for (const x of ['', 'abc', hid.slice(0, -8), '<script>']) await assert.rejects(unpackReport(x));
   const many = await packReport({ ...d, meetings: Array.from({ length: 60 }, (_, i) => M({ title: 'Meeting about ' + i, day: i % 5, start: 540 + i * 7 })) }, false); console.log('60-meeting link length:', many.length); assert.ok(many.length < 4000);
 });
+test('worth-it answers are kept but never shared', async () => {
+  const m = M({ worth: -1 }); assert.equal(m.worth, -1); assert.equal(M({ worth: 5 }).worth, undefined);
+  assert.equal((await unpackReport(await packReport({ week: W, settings: S, meetings: [m] }))).meetings[0].worth, undefined);
+});

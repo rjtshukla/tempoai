@@ -1,6 +1,8 @@
 import { addDays, analyze, cleanMeeting, cleanMeetings, cleanSettings, cleanWeeks, CUR, dateOf, esc, focusICS, isoDate, mondayOf, money, newId, packReport, reportText, slotsText, toHHMM, toMin } from './core.js';
 import { expandWeek, parseICS } from './ics.js';
-import { clock, renderGrid, renderRecs, renderStats } from './view.js';
+import { PAY_LINK, PRICE } from './config.js';
+import { getPlan, installApp, unlock } from './plan.js';
+import { clock, support, renderGrid, renderRecs, renderStats, time } from './view.js';
 
 const $ = id => document.getElementById(id), KEY = 'tempoai_app_v2', FILES = 'tempoai_ics', mem = {};
 const store = {
@@ -29,14 +31,14 @@ function change(list) { undo = { week, list: meetings() }; setWeek(list); render
 function refresh(w) { // rebuild a week from the calendar files, keeping meetings added or changed by hand
   for (const [n, t] of Object.entries(files)) if (!parsed[n]) { try { parsed[n] = parseICS(t); } catch { delete files[n]; } }
   const cals = Object.values(parsed); if (!cals.length) return { added: 0, weekend: 0 };
-  const list = (state.weeks[w] || []).filter(m => !m.sample && (!m.imp || m.edited)), id = m => `${m.title}|${m.day}|${m.start}`, keys = new Set(list.map(m => m.key).filter(Boolean)), same = new Set(list.map(id));
+  const list = (state.weeks[w] || []).filter(m => !m.sample && (!m.imp || m.edited)), id = m => `${m.title}|${m.day}|${m.start}`, keys = new Set(list.map(m => m.key).filter(Boolean)), same = new Set(list.map(id)), rated = new Map((state.weeks[w] || []).filter(m => m.worth).map(m => [m.key || id(m), m.worth]));
   let added = 0, weekend = 0;
-  for (const c of cals) { const r = expandWeek(c, w); weekend += r.weekend; for (const m of r.meetings) { if (keys.has(m.key) || same.has(id(m))) continue; same.add(id(m)); keys.add(m.key); list.push({ ...m, id: newId() }); added++; } }
+  for (const c of cals) { const r = expandWeek(c, w); weekend += r.weekend; for (const m of r.meetings) { if (keys.has(m.key) || same.has(id(m))) continue; same.add(id(m)); keys.add(m.key); list.push({ ...m, id: newId(), worth: rated.get(m.key) }); added++; } }
   if (list.length || state.weeks[w]) setWeek(list, w);
   return { added, weekend };
 }
 async function importFiles(input) {
-  const list = [...input.files]; if (!list.length) return; const bad = [];
+  const list = [...input.files]; if (!list.length) return; if (locked()) { input.value = ''; return; } const bad = [];
   for (const f of list) { try { if (f.size > 15e6) throw 0; const t = await f.text(); parsed[f.name] = parseICS(t); files[f.name] = t; } catch { bad.push(f.name); } }
   input.value = '';
   if (bad.length === list.length) return toast("That file didn't work", /\.zip$/i.test(bad[0]) ? 'This is a zip file. Open it first, then choose the calendar file inside (it ends in .ics).' : 'Choose a calendar file. Its name ends in .ics.');
@@ -57,10 +59,25 @@ function render() {
   $('empty').hidden = has; $('stats').hidden = !has; $('mainArea').hidden = !has; $('undoBtn').hidden = !undo; $('clearBtn').hidden = !has;
   $('emptyTitle').textContent = any ? 'No meetings this week' : "Let's look at your week";
   if (has) { renderStats(A, s.currency); renderGrid(A, s, week, true); renderRecs(A, s.currency, all ? 'all' : true); $('slots').textContent = slotsText(A, s, week, $('protectPeak').checked); }
+  renderToday();
   const rows = Object.entries(state.weeks).filter(([, m]) => m.length && !m.some(x => x.sample)).slice(-6).map(([w, m]) => ({ w, a: analyze(s, m) })), max = Math.max(1, ...rows.map(r => r.a.weekTeam));
   $('trendPanel').hidden = rows.length < 2;
   $('trend').innerHTML = rows.map(({ w, a }) => `<li><div class="between"><b>${f(dateOf(w))}</b><span>${esc($$(a.weekTeam))}, score ${a.score}</span></div><div class="bar" style="width:${Math.round(a.weekTeam / max * 100)}%"></div></li>`).join('');
 }
+// Today: what's on, what's next, and whether finished meetings were worth it.
+function renderToday() {
+  const now = new Date(), day = (now.getDay() + 6) % 7, t = now.getHours() * 60 + now.getMinutes(), box = $('today'); box.hidden = week !== thisWeek() || day > 4 || !meetings().length; if (box.hidden) return;
+  const list = A.ms.filter(m => m.day === day).sort((a, b) => a.start - b.start), next = list.find(m => m.start > t), left = list.filter(m => m.start + m.dur > t);
+  const waste = A.ms.filter(m => m.worth === -1).reduce((n, m) => n + m.team, 0), rated = A.ms.filter(m => m.worth).length;
+  const wait = n => (n < 60 ? `${n} minute${n === 1 ? '' : 's'}` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}`);
+  box.innerHTML = `<div class="between"><h2>Today</h2><p class="soft">${!list.length ? '' : next ? `Next one in ${wait(next.start - t)}` : left.length ? 'This is your last one today' : 'All done for today'}</p></div>` +
+    (list.length ? `<p>${list.length} meeting${list.length === 1 ? '' : 's'}, costing ${esc($$(list.reduce((n, m) => n + m.team, 0)))}.</p><ul class="today">` + list.map(m => { const done = m.start + m.dur <= t, on = !done && m.start <= t;
+      return `<li class="${on ? 'on' : done ? 'done' : ''}"><div><b>${esc(m.title)}</b><span class="small">${on ? 'Now, until ' + time(m.start + m.dur) : `${time(m.start)} to ${time(m.start + m.dur)}`}, ${esc($$(m.team))}</span></div>` +
+        (done ? `<div class="row" role="group" aria-label="Was it worth it?"><span class="small">Worth it?</span><button type="button" class="btn sm" data-worth="1" data-for="${esc(m.id)}" aria-pressed="${m.worth === 1}">Yes</button><button type="button" class="btn sm" data-worth="-1" data-for="${esc(m.id)}" aria-pressed="${m.worth === -1}">No</button></div>`
+          : `<a class="btn sm${on ? ' main' : ''}" href="live.html#people=${m.attendees}">Live clock</a>`) + '</li>'; }).join('') + '</ul>' : '<p>No meetings today. Enjoy the quiet!</p>') +
+    (rated ? `<p class="save" style="margin-top:14px">${waste ? `This week, ${esc($$(waste))} went on meetings you said were not worth it.` : 'Every meeting you rated this week was worth it.'}</p>` : '');
+}
+let minute = 0; setInterval(() => { const m = Math.floor(Date.now() / 60000); if (m !== minute && !document.hidden && !$('today').contains(document.activeElement)) { minute = m; renderToday(); } }, 5000);
 let tt; function toast(t, m) { $('toastTitle').textContent = t; $('toastMsg').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 7000); }
 async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch {} try { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch { return false; } }
 const copied = async (text, hint) => toast(await copy(text) ? 'Copied!' : "Couldn't copy", hint);
@@ -68,7 +85,7 @@ function download(name, type, text) { const a = document.createElement('a'); a.h
 
 let editId = null, lastFocus = null;
 function openDialog(id) { lastFocus = document.activeElement; $(id).hidden = false; setTimeout(() => $(id).querySelector('input, button').focus(), 30); }
-function closeDialogs() { const open = ['modal', 'shareModal'].filter(i => !$(i).hidden); open.forEach(i => { $(i).hidden = true; }); if (open.length && lastFocus?.isConnected) lastFocus.focus(); }
+function closeDialogs() { const open = ['modal', 'shareModal', 'planModal'].filter(i => !$(i).hidden); open.forEach(i => { $(i).hidden = true; }); if (open.length && lastFocus?.isConnected) lastFocus.focus(); }
 function openMeeting(m) {
   editId = m ? m.id : null; $('mTitleHead').textContent = m ? 'Change this meeting' : 'Add a meeting';
   $('mTitle').value = m ? m.title : ''; $('mDay').value = m ? m.day : 0; $('mStart').value = m ? toHHMM(m.start) : '10:00'; $('mDur').value = m ? m.dur : 60; $('mAtt').value = m ? m.attendees : 4; $('mRec').checked = !!m?.recurring; $('mDelete').hidden = !m; openDialog('modal');
@@ -80,7 +97,23 @@ function sample() {
     S('Budget review', 2, '10:00', 90, 6, true), S('Chat with manager', 2, '16:00', 30, 2, true), S('Everyone meeting', 3, '10:00', 60, 40, true), S('Interview', 3, '14:30', 45, 3, false), S('Weekly update', 4, '15:00', 60, 10, true)]);
   toast("Here's an example week", 'Tap any meeting to change it.');
 }
+// ---------- free month and paid plan ----------
+let plan = await getPlan(); const longDate = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function showPlan() {
+  $('planText').textContent = plan.paid ? `Your plan is active until ${longDate(plan.until)}.` : plan.left ? `Your free month: ${plan.left} day${plan.left === 1 ? '' : 's'} left.` : plan.locked ? 'Your free month has ended. Your meetings are safe, and you can still see them.' : 'TempoAI is still free for you.';
+  $('planBar').classList.toggle('ended', plan.locked); $('planBtn').textContent = plan.locked ? 'Keep using TempoAI' : 'See the plan';
+}
+function openPlan() {
+  $('planHead').textContent = plan.paid ? 'Thank you!' : plan.locked ? 'Keep using TempoAI' : 'Your TempoAI plan';
+  $('planMsg').textContent = plan.paid ? `Your plan is active until ${longDate(plan.until)}. To continue after that, buy another month.` : plan.locked ? "Your free month has ended. You can still look at your meetings and save a copy. To add, change or share meetings, buy a month." : PAY_LINK ? 'Everything is free for your first month. You can buy a month at any time.' : "Everything is free for your first month. If you can't buy here yet when it ends, TempoAI stays free until you can.";
+  $('planPrice').textContent = `${PRICE} a month`; $('buyBtn').hidden = !PAY_LINK; if (PAY_LINK) $('buyBtn').href = PAY_LINK; $('codeErr').textContent = ''; openDialog('planModal');
+}
+const locked = () => { if (plan.locked) openPlan(); return plan.locked; };
+async function useCode(text) { const r = await unlock(text); if (r === 'ok') { plan = await getPlan(); showPlan(); closeDialogs(); toast('Unlocked. Thank you!', `Your plan is active until ${longDate(plan.until)}.`); } return r; }
+$('codeForm').addEventListener('submit', async e => { e.preventDefault(); const r = await useCode($('code').value); if (r !== 'ok') $('codeErr').textContent = r === 'old' ? 'This code has run out. Buy another month to get a new one.' : 'That code is not right. Copy all of it and try again.'; else $('code').value = ''; });
+const PAID = new Set(['add', 'sample', 'share', 'copy-report', 'copy-slots', 'focus']);
 const actions = {
+  plan: openPlan,
   add: () => openMeeting(null), close: closeDialogs, prev: () => go(addDays(week, -7)), next: () => go(addDays(week, 7)), today: () => go(thisWeek()), more: () => { all = true; render(); },
   sample: () => { if (!meetings().some(m => !m.sample) || confirm('Replace the meetings in this week with the example?')) sample(); },
   delete: () => { change(meetings().filter(m => m.id !== editId)); closeDialogs(); toast('Meeting removed', 'Changed your mind? Press Undo.'); },
@@ -93,10 +126,12 @@ const actions = {
   pay: () => { const pay = +$('monthPay').value; if (!(pay > 0)) return toast('Enter your monthly pay', 'Then we can work out your hourly amount.'); state.settings = cleanSettings({ ...state.settings, rate: Math.round(pay / 176) }); save(); render(); $('sRate').value = state.settings.rate; toast(`About ${$$(state.settings.rate)} an hour`, 'Based on 22 working days of 8 hours.'); },
 };
 document.addEventListener('click', e => {
-  const m = e.target.closest('[data-id]'); if (m) return openMeeting(meetings().find(x => x.id === m.dataset.id));
+  const m = e.target.closest('[data-id]'); if (m) return locked() || openMeeting(meetings().find(x => x.id === m.dataset.id));
+  const w = e.target.closest('[data-worth]');
+  if (w) { if (locked()) return; const v = +w.dataset.worth, id = w.dataset.for; setWeek(meetings().map(x => (x.id === id ? { ...x, worth: x.worth === v ? undefined : v } : x))); render(); return document.querySelector(`[data-for="${id}"][data-worth="${v}"]`)?.focus(); }
   const fx = e.target.closest('[data-fix]');
-  if (fx) { const r = A.recs[+fx.dataset.fix], b = A; change(meetings().map(x => (x.id === r.id ? { ...x, ...r.fix, edited: true } : x))); return toast(r.save > 0 ? `This week: ${$$(b.weekTeam)} → ${$$(A.weekTeam)}` : `Focus score: ${b.score} → ${A.score}`, 'This is only a try-out. Your real calendar has not changed.'); }
-  const a = e.target.closest('[data-action]'); if (a) actions[a.dataset.action]?.(); else if (e.target.classList.contains('dialog')) closeDialogs();
+  if (fx) { if (locked()) return; const r = A.recs[+fx.dataset.fix], b = A; change(meetings().map(x => (x.id === r.id ? { ...x, ...r.fix, edited: true } : x))); return toast(r.save > 0 ? `This week: ${$$(b.weekTeam)} → ${$$(A.weekTeam)}` : `Focus score: ${b.score} → ${A.score}`, 'This is only a try-out. Your real calendar has not changed.'); }
+  const a = e.target.closest('[data-action]'); if (a) { if (!(PAID.has(a.dataset.action) && locked())) actions[a.dataset.action]?.(); } else if (e.target.classList.contains('dialog')) closeDialogs();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeDialogs();
@@ -123,3 +158,6 @@ Object.entries(SET).filter(([id]) => id !== 'sCur').forEach(([id, k]) => $(id).a
 $('sCur').addEventListener('change', e => { const c = CUR[e.target.value]; state.settings = cleanSettings({ ...state.settings, currency: e.target.value, rate: c.rate, teamRate: c.team }); save(); render(); toast('Currency changed', 'Please check the hourly amounts. We filled in example amounts, not converted ones.'); });
 document.querySelectorAll('[data-clock]').forEach(x => { x.innerHTML = clock(x.dataset.clock); });
 render();
+showPlan(); support(); installApp();
+async function codeFromLink() { const m = /unlock=([\w-]+)/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname); const r = await useCode(m[1]); if (r !== 'ok') toast('That unlock link did not work', r === 'old' ? 'It has run out. Buy another month to get a new one.' : 'Copy the whole link and try again.'); }
+codeFromLink(); addEventListener('hashchange', codeFromLink);

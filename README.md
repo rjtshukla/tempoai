@@ -8,12 +8,13 @@ It runs entirely in the browser on GitHub Pages. There is no server.
 
 - **Meetings** are saved in the visitor's own browser. "Save a copy" moves them to another device.
 - **Shared reports** are packed inside the link itself, so nothing is stored online.
-- **Sign-ups** go to the "TempoAI Waitlist" Google Form (Google Forms → Responses).
+- **Free month and plan**: everything is free for 30 days on each device, then needs an unlock code. Settings are in `js/config.js`. Codes are signed with a private key that is **not** in this repository.
 
 ## Files
 
 - `index.html`, `app.html`, `report.html`, `privacy.html`: the pages. `styles.css`: the look.
 - `js/core.js`: costs, score, fixes, share links. `js/ics.js`: reads calendar files. `js/view.js`: drawing. `js/app.js`, `js/home.js`, `js/report.js`: one per page.
+- `js/plan.js`: the free month and unlock codes. `live.html`: the live meeting clock. `sw.js`: opens without internet.
 - `js/ical.js`: the [ical.js](https://github.com/kewisch/ical.js) library, version 2.2.1 (MPL-2.0).
 
 ## Test

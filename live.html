@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#FFC73A" />
+  <title>TempoAI: live meeting clock</title>
+  <meta name="description" content="See what your meeting costs, second by second. Free." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><a class="btn main" href="app.html">Check my week</a></div></div></header>
+<main class="wrap livepage"><h1 class="center" style="font-size:clamp(1.9rem,5vw,3rem)">This meeting has cost</h1>
+<div class="card answer center" role="timer" aria-label="Live meeting cost"><div id="cost" class="big"></div><p id="time" class="big2"></p><p id="perMin"></p></div>
+<div class="row" style="justify-content:center"><button type="button" id="go" class="btn main lg">Start</button><button type="button" id="reset" class="btn lg" hidden>Start again</button></div>
+<div class="card fields"><div class="field"><label for="people">How many people?</label><input id="people" type="number" min="1" max="5000" value="6" inputmode="numeric" /></div><div class="field"><label for="pay" id="payLabel"></label><input id="pay" type="number" min="0" inputmode="numeric" /></div></div></main>
+<footer class="wrap small soft noprint"><p>Your calendar file is opened on your own device and is never uploaded.</p><p class="row"><a href="live.html">Live meeting clock</a><a href="./#price">Price</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a data-support hidden>Contact us</a></p></footer>
+<script type="module" src="js/live.js"></script>
+</body>
+</html>

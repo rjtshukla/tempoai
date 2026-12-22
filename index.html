@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://docs.google.com; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FFC73A" />
   <title>TempoAI: what do your meetings really cost?</title>
-  <meta name="description" content="See what your meetings really cost, and get easy ways to win back your time. Free, with no sign-up." />
+  <meta name="description" content="See what your meetings really cost, and get easy ways to win back your time. Free for your first month, with no sign-up." />
   <meta property="og:title" content="TempoAI: what do your meetings really cost?" />
-  <meta property="og:description" content="See what your meetings really cost, and get easy ways to win back your time. Free, with no sign-up." />
+  <meta property="og:description" content="See what your meetings really cost, and get easy ways to win back your time. Free for your first month, with no sign-up." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rjtshukla.github.io/tempoai/" />
   <link rel="canonical" href="https://rjtshukla.github.io/tempoai/" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><a class="btn main" href="app.html">Check my week</a></div></div></header>
+<header class="top noprint"><div class="wrap between"><a class="brand" href="./"><img src="favicon.svg" alt="" width="42" height="42" />TempoAI</a><div class="row"><div class="row"><a class="btn plain hidephone" href="live.html">Live clock</a><a class="btn plain hidephone" href="#price">Price</a><a class="btn main" href="app.html">Start free</a></div></div></div></header>
 <main>
 <section class="hero"><div class="wrap"><div class="stack"><h1>What do your meetings really cost?</h1><p>TempoAI looks at your week, shows the price of every meeting, and gives you easy ways to win back your time.</p>
-  <div class="row"><a class="btn main lg" href="app.html">Check my week</a></div><p class="small" style="font-size:1rem"><b>Free. No sign-up. Takes about a minute.</b></p></div><div data-clock="good" class="center"></div></div></section>
+  <div class="row"><a class="btn main lg" href="app.html">Start my free month</a></div><p class="small" style="font-size:1rem"><b>1 month free. No card, no sign-up.</b></p></div><div data-clock="good" class="center"></div></div></section>
 
 <section class="pad white"><div class="wrap"><h2>How it works</h2><ol class="steps"><li class="card"><div class="n">1</div><h3>Add your calendar</h3><p>Choose your calendar file, type in a few meetings, or start with our example week.</p></li><li class="card"><div class="n">2</div><h3>See the cost</h3><p>Every meeting gets a price, based on who is there and how long it takes.</p></li><li class="card"><div class="n">3</div><h3>Win back time</h3><p>Try easy fixes, like a shorter meeting or fewer people, and watch the cost drop.</p></li></ol></div></section>
 
@@ -33,17 +35,16 @@
     <div><div class="between"><label for="rate">One person's pay for an hour</label><output id="rateOut"></output></div><input id="rate" type="range" /></div></div>
   <div class="card answer stack" aria-live="polite"><p>In a year, these meetings cost about</p><div class="big" id="total"></div><p>Cut just a third of that time and keep about <b id="saved"></b>.</p></div></div></div></section>
 
-<section class="pad white"><div class="wrap"><h2>What you can do with it</h2><div class="things"><div><div class="e" aria-hidden="true">💰</div><h3>See every price</h3><p>Know what each meeting costs you and everyone else in the room.</p></div><div><div class="e" aria-hidden="true">✂️</div><h3>Try before you change</h3><p>Test a shorter or smaller meeting. Your real calendar stays the same.</p></div><div><div class="e" aria-hidden="true">🌤️</div><h3>Protect quiet time</h3><p>Save your free thinking hours as a calendar file, so others see you are busy.</p></div><div><div class="e" aria-hidden="true">💬</div><h3>Send your free times</h3><p>Copy the times you are free and paste them into WhatsApp or an email.</p></div><div><div class="e" aria-hidden="true">🔗</div><h3>Share a report</h3><p>Send a link to your team. Meeting names stay hidden unless you show them.</p></div><div><div class="e" aria-hidden="true">📈</div><h3>Watch it improve</h3><p>Compare your weeks and see your cost come down.</p></div></div></div></section>
+<section class="pad white"><div class="wrap"><h2>What you can do with it</h2><div class="things"><div><div class="e" aria-hidden="true">☀️</div><h3>Start with today</h3><p>See today's meetings, what is next, and what the day costs.</p></div><div><div class="e" aria-hidden="true">👍</div><h3>Was it worth it?</h3><p>Tap yes or no after each meeting, and see how much went on the wrong ones.</p></div><div><div class="e" aria-hidden="true">⏱️</div><h3>Live clock</h3><p>Show the cost going up, second by second, while you meet.</p></div><div><div class="e" aria-hidden="true">💰</div><h3>See every price</h3><p>Know what each meeting costs you and everyone else in the room.</p></div><div><div class="e" aria-hidden="true">✂️</div><h3>Try before you change</h3><p>Test a shorter or smaller meeting. Your real calendar stays the same.</p></div><div><div class="e" aria-hidden="true">🌤️</div><h3>Protect quiet time</h3><p>Save your free thinking hours as a calendar file, so others see you are busy.</p></div><div><div class="e" aria-hidden="true">💬</div><h3>Send your free times</h3><p>Copy the times you are free and paste them into WhatsApp or an email.</p></div><div><div class="e" aria-hidden="true">🔗</div><h3>Share a report</h3><p>Send a link to your team. Meeting names stay hidden unless you show them.</p></div><div><div class="e" aria-hidden="true">📈</div><h3>Watch it improve</h3><p>Compare your weeks and see your cost come down.</p></div></div></div></section>
 
-<section class="pad" id="waitlist"><div class="wrap" style="max-width:720px"><div class="card stack"><h2>Want TempoAI to do this for you every week?</h2><p>We're planning a paid version that connects to Google and Outlook calendars, emails you a weekly summary, and reminds you before costly meetings. Leave your details and we'll tell you when it's ready.</p>
-  <form id="waitlistForm" class="stack"><input class="vh" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <div class="field"><label for="wlName">Your name</label><input id="wlName" name="name" required maxlength="120" autocomplete="name" /></div>
-    <div class="field"><label for="wlContact">Email or WhatsApp number</label><input id="wlContact" name="contact" required maxlength="200" /></div>
-    <fieldset><legend>Would you pay ₹499 ($9) a month for it?</legend><label class="check"><input type="radio" name="poll" value="Yes, I'd pay" required /> Yes</label><label class="check"><input type="radio" name="poll" value="Maybe, want to try first" required /> Maybe, I want to try it first</label><label class="check"><input type="radio" name="poll" value="Only the free version" required /> No, the free one is enough</label></fieldset>
-    <button id="wlSubmit" class="btn main" type="submit">Keep me posted</button><p id="wlError" class="err" role="alert"></p><p class="small soft">We'll only use this to contact you about TempoAI. It is saved in Google Forms.</p></form>
-  <div id="waitlistSuccess" class="stack" role="status" hidden><p><b>Thank you! Your details have been sent.</b></p><a class="btn main" href="app.html">Check my week now</a></div></div></div></section>
+<section class="hero live"><div class="wrap"><div class="stack"><h2 style="font-size:clamp(1.9rem,5vw,3rem)">Watch the money tick in your next meeting</h2><p>Put the live clock on the big screen. A gentle nudge for everyone to get to the point. It is free for everyone, always.</p><div class="row"><a class="btn main lg" href="live.html">Open the live clock</a></div></div><div class="card answer center"><p>This meeting has cost</p><div class="big">₹4,200</div><p>8 people, 21 minutes</p></div></div></section>
+
+<section class="pad" id="price"><div class="wrap price"><div class="stack"><h2>One simple price</h2><p>Use everything free for your first month. You only pay if you want to keep going.</p><p><b>No card needed to start. No automatic charges, ever.</b></p><p class="soft">If you stop, your meetings stay on your device. You can still see them and save a copy.</p></div>
+ <div class="card stack"><h3>TempoAI</h3><div class="big">Free for 1 month</div><p>Then <b data-price></b> a month</p><ul class="ticks"><li>Add calendars and see every meeting's price</li><li>Easy fixes you can try with one tap</li><li>Reports to share with your team</li><li>Free times and quiet time in seconds</li><li>Week by week progress</li><li>Works on your phone, even without internet</li></ul><a class="btn main lg" href="app.html">Start my free month</a><a class="btn" data-buy hidden>Buy now</a></div></div></section>
+
+<section class="pad white"><div class="wrap faq"><h2>Good questions</h2><details><summary>Do I need to make an account?</summary><p>No. Open it and start. Your meetings are saved on your own device.</p></details><details><summary>Can anyone else see my calendar?</summary><p>No. Your calendar file is opened on your device and is never uploaded. Others only see a week if you send them a report link.</p></details><details><summary>Will it change my real calendar?</summary><p>No. You can try any change safely. Your real calendar stays the same until you change it yourself.</p></details><details><summary>How do I put it on my phone?</summary><p>Open this site on your phone. On Android, open the browser menu and choose "Add to Home screen" or "Install app". On iPhone, tap Share, then "Add to Home Screen".</p></details></div></section>
 </main>
-<footer class="wrap small soft noprint"><p>Your calendar file is opened on your own device and is never uploaded. <a href="privacy.html">How we treat your data</a></p></footer>
+<footer class="wrap small soft noprint"><p>Your calendar file is opened on your own device and is never uploaded.</p><p class="row"><a href="live.html">Live meeting clock</a><a href="./#price">Price</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a data-support hidden>Contact us</a></p></footer>
 <script type="module" src="js/home.js"></script>
 </body>
 </html>
